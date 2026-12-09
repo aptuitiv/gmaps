@@ -11,7 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ### Fixed
 
-- Fixed issue where a marker wasn't updated and moved when a new position was applied to it. Specifically this happened with draggable markers.
+- `setPosition()` and `setPositionSync()` now move a draggable marker. Once the Google marker existed, they sent Google the position the marker already had, so the stored position changed but the marker stayed where it was. A marker that isn't draggable wasn't affected.
 
 ## [0.32.0] - 2026-10-13
 

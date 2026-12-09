@@ -361,6 +361,45 @@ describe('Marker', () => {
             expect(m.position.lat).toBe(5);
             expect(mapsStats.callsTo('Marker', 'setPosition')).toHaveLength(1);
         });
+
+        // A draggable marker's position getter asks Google where the marker is, so a setter that
+        // read the position back through it handed Google the marker's own position: the marker
+        // never moved once it existed.
+        it('setPositionSync moves a draggable marker', () => {
+            const m = marker({ position: [1, 2], drag: true });
+            m.toGoogleSync();
+            m.setPositionSync([5, 6]);
+            // Read from Google, as the marker is draggable
+            expect(m.position.lat).toBe(5);
+            expect(m.position.lng).toBe(6);
+        });
+
+        it('setPosition moves a draggable marker', async () => {
+            const m = marker({ position: [1, 2], drag: true });
+            await m.toGoogle();
+            await m.setPosition([5, 6]);
+            expect(m.position.lat).toBe(5);
+            expect(m.position.lng).toBe(6);
+        });
+
+        it('moves a draggable marker after it was dragged', () => {
+            const m = marker({ position: [1, 2], drag: true });
+            const google = m.toGoogleSync() as unknown as { setPosition(p: unknown): void };
+            // Simulate Google moving the marker, the way a drag would
+            google.setPosition({ lat: () => 9, lng: () => 9 });
+            m.setPositionSync([5, 6]);
+            expect(m.position.lat).toBe(5);
+            expect(m.position.lng).toBe(6);
+        });
+
+        it('leaves the Google marker alone for an invalid position', () => {
+            const m = marker({ position: [1, 2] });
+            m.toGoogleSync();
+            const before = mapsStats.callsTo('Marker', 'setPosition').length;
+            m.setPositionSync({ lat: Number.NaN, lng: 5 });
+            expect(mapsStats.callsTo('Marker', 'setPosition')).toHaveLength(before);
+            expect(m.position.lat).toBe(1);
+        });
     });
 
     describe('the ready event', () => {
