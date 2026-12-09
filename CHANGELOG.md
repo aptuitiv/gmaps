@@ -7,6 +7,12 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+## [0.32.1] - 2026-12-09
+
+### Fixed
+
+- Fixed issue where a marker wasn't updated and moved when a new position was applied to it. Specifically this happened with draggable markers.
+
 ## [0.32.0] - 2026-10-13
 
 ### Added
