@@ -1404,9 +1404,11 @@ export class Marker extends Layer {
      * @returns {Promise<Marker>}
      */
     async setPosition(value: LatLngValue): Promise<Marker> {
-        this.#setPosition(value);
+        const isSet = this.#setPosition(value);
         await this.#setupGoogleMarker();
-        this.#setGoogleMarkerPosition();
+        if (isSet) {
+            this.#setGoogleMarkerPosition();
+        }
         return this;
     }
 
@@ -1421,9 +1423,11 @@ export class Marker extends Layer {
      * @returns {Marker}
      */
     setPositionSync(value: LatLngValue): Marker {
-        this.#setPosition(value);
+        const isSet = this.#setPosition(value);
         this.#setupGoogleMarkerSync();
-        this.#setGoogleMarkerPosition();
+        if (isSet) {
+            this.#setGoogleMarkerPosition();
+        }
         return this;
     }
 
@@ -1431,22 +1435,28 @@ export class Marker extends Layer {
      * Set the latitude and longitude value for the marker
      *
      * @param {LatLngValue} value The latitude/longitude position for the marker
+     * @returns {boolean} Whether the value was valid and is now the stored position
      */
-    #setPosition(value: LatLngValue) {
+    #setPosition(value: LatLngValue): boolean {
         const position = latLng(value);
         if (position.isValid()) {
             this.#options.position = position;
+            return true;
         }
+        return false;
     }
 
     /**
      * Set the position for the marker on the Google marker object
      */
     #setGoogleMarkerPosition() {
-        // The position getter creates the 0,0 default if nothing set one, so this always has a
-        // value to hand over. #options.position is optional now, so it's read through the getter
-        // rather than directly.
-        this.#marker.setPosition(this.position.toGoogle());
+        // The STORED position, never the position getter. For a draggable marker the getter asks
+        // Google where the marker is now, so handing that back moved the marker to where it
+        // already was: setPosition() on a draggable marker did nothing once the Google marker
+        // existed. Only called after #setPosition() has stored a valid position.
+        if (this.#options.position) {
+            this.#marker.setPosition(this.#options.position.toGoogle());
+        }
     }
 
     /**
