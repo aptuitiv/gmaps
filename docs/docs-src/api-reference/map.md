@@ -281,6 +281,8 @@ Because Google gives each map one shared data layer, everything that uses `map.d
 
 Get and set whether to disable the default UI. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.disableDefaultUI).
 
+This hides the built-in controls that you haven't enabled or disabled yourself. A control that you've enabled explicitly, like with `zoomControl: true`, still shows. See [Hiding all the built-in controls](/guides/map/controls#hiding-all-the-built-in-controls).
+
 ```js
 // Get whether the default UI is disabled
 const isDisabled = map.disableDefaultUI;

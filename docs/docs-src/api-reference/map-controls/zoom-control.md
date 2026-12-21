@@ -87,17 +87,27 @@ ZoomControlOptions is an object containing the configuration options for the Zoo
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| enabled | boolean | true | Whether the Zoom control is enabled and will display on the map. |
+| enabled | boolean | true | Whether the Zoom control is enabled and will display on the map. If it isn't set, Google decides whether to show the control, and the map's [disableDefaultUI](/api-reference/map#disabledefaultui) option hides it. |
 | position | [ControlPosition](/api-reference/constants#controlposition) | `INLINE_END_BLOCK_END` | The display position of the control. |
 
 ## Properties
 
 | Property  | Type   | Description                             |
 |-----------|--------|-----------------------------------------|
-| enabled | boolean | Whether the Zoom control is enabled and will display on the map. |
+| enabled | boolean | Whether the Zoom control is enabled and will display on the map. If it isn't set, Google decides whether to show the control, and the map's [disableDefaultUI](/api-reference/map#disabledefaultui) option hides it. |
 | position | [ControlPosition](/api-reference/constants#controlposition) | The display position of the control. |
 
 ## Methods
+
+### clone
+
+`clone(): ZoomControl`
+
+Get a copy of the Zoom control with the same settings.
+
+```js
+const copy = control.clone();
+```
 
 ### disable
 
@@ -117,6 +127,18 @@ Enables and shows the Zoom control.
 
 ```js
 control.enable();
+```
+
+### isEnabledSet
+
+`isEnabledSet(): boolean`
+
+Get whether the enabled state of the Zoom control has been set, either with the `enabled` option or property, or with `enable()` or `disable()`. When it hasn't been set, the map doesn't pass it to Google, and Google decides whether to show the control.
+
+```js
+if (!control.isEnabledSet()) {
+    // Google decides whether to show the control
+}
 ```
 
 ### setPosition

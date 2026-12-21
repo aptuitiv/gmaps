@@ -24,12 +24,16 @@ export type CameraControlOptions = {
  */
 export class CameraControl {
     /**
-     * Holds whether the Camera control is enabled or not
+     * Holds whether the Camera control is enabled or not.
+     *
+     * This stays undefined until it's set. Then the map doesn't pass a value for the control to
+     * Google, so Google decides whether to show it. That matters for disableDefaultUI: Google
+     * hides the default controls with it, but a control that's explicitly enabled still shows.
      *
      * @private
-     * @type {boolean}
+     * @type {boolean|undefined}
      */
-    #enabled: boolean = true;
+    #enabled: boolean | undefined;
 
     /**
      * The position of the control on the map
@@ -66,10 +70,13 @@ export class CameraControl {
     /**
      * Get whether the Camera control is enabled.
      *
+     * If it hasn't been set, this returns Google's default (true). In that case Google decides
+     * whether to show the control, so it's hidden if the map's disableDefaultUI option is true.
+     *
      * @returns {boolean}
      */
     get enabled(): boolean {
-        return this.#enabled;
+        return this.#enabled ?? true;
     }
 
     /**
@@ -81,6 +88,17 @@ export class CameraControl {
         if (isBoolean(value)) {
             this.#enabled = value;
         }
+    }
+
+    /**
+     * Get whether the enabled state of the Camera control has been set.
+     *
+     * When it hasn't, the map leaves it to Google to decide whether to show the control.
+     *
+     * @returns {boolean}
+     */
+    isEnabledSet(): boolean {
+        return isBoolean(this.#enabled);
     }
 
     /**
@@ -134,8 +152,23 @@ export class CameraControl {
      * @returns {CameraControl}
      */
     setPosition(position: ControlPositionValue): CameraControl {
-        this.#position = position;
+        this.position = position;
         return this;
+    }
+
+    /**
+     * Make a copy of the Camera control.
+     *
+     * The map uses this when the control is turned on or off with a boolean, so that it doesn't
+     * change a control object that was also given to other maps.
+     *
+     * @returns {CameraControl}
+     */
+    clone(): CameraControl {
+        const control = new CameraControl();
+        control.#enabled = this.#enabled;
+        control.#position = this.#position;
+        return control;
     }
 
     /**

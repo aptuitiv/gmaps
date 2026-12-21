@@ -7,6 +7,29 @@ There are multiple map controls that you can configure for Google Maps. You can 
 
 See the [Google maps controls documentation](https://developers.google.com/maps/documentation/javascript/controls) for more information about the built-in map controls.
 
+## Hiding all the built-in controls
+
+Set the map's `disableDefaultUI` option to `true` to hide all of the built-in controls.
+
+```js
+const map = G.map('map', {
+    center: [40.7128, -74.0060],
+    disableDefaultUI: true,
+});
+```
+
+A control that you enable explicitly still shows. This turns off all of the built-in controls except the Zoom control:
+
+```js
+const map = G.map('map', {
+    center: [40.7128, -74.0060],
+    disableDefaultUI: true,
+    zoomControl: true,
+});
+```
+
+Only a control that you haven't enabled or disabled is left to `disableDefaultUI`. Setting it to `true` or `false`, or using a control object made with `enabled` set, overrides `disableDefaultUI` for that control.
+
 ## Camera control
 
 The Camera control combines zooming and panning into one control.

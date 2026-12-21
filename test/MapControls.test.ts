@@ -1,0 +1,193 @@
+// @vitest-environment jsdom
+
+/* ===========================================================================
+    Tests for the built-in map control objects (CameraControl, ZoomControl and the rest), and
+    for how the Map class stores them.
+
+    The parts that pass the controls to Google (#getMapOptions() and the control setters on a
+    displayed map) only run once the Google map exists, which these tests don't reach. See the
+    note at the end of test/Map.test.ts.
+=========================================================================== */
+
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { Map } from '../src/lib/Map';
+import { CameraControl } from '../src/lib/Map/CameraControl';
+import { FullscreenControl } from '../src/lib/Map/FullscreenControl';
+import { MapTypeControl } from '../src/lib/Map/MapTypeControl';
+import { RotateControl } from '../src/lib/Map/RotateControl';
+import { ScaleControl } from '../src/lib/Map/ScaleControl';
+import { StreetViewControl } from '../src/lib/Map/StreetViewControl';
+import { ZoomControl } from '../src/lib/Map/ZoomControl';
+import { ControlPosition, MapTypeControlStyle, MapTypeId, StreetViewSource } from '../src/lib/constants';
+import { installGoogleMaps, uninstallGoogleMaps } from './support/googleMaps';
+
+// The controls that have a position, with the map property each one is stored under
+const positionedControls = [
+    { name: 'CameraControl', Cls: CameraControl, key: 'cameraControl' },
+    { name: 'FullscreenControl', Cls: FullscreenControl, key: 'fullscreenControl' },
+    { name: 'MapTypeControl', Cls: MapTypeControl, key: 'mapTypeControl' },
+    { name: 'RotateControl', Cls: RotateControl, key: 'rotateControl' },
+    { name: 'StreetViewControl', Cls: StreetViewControl, key: 'streetViewControl' },
+    { name: 'ZoomControl', Cls: ZoomControl, key: 'zoomControl' },
+] as const;
+
+const allControls = [
+    ...positionedControls,
+    { name: 'ScaleControl', Cls: ScaleControl, key: 'scaleControl' },
+] as const;
+
+describe.each(allControls)('$name enabled state', ({ Cls }) => {
+    it('is not set until it is given a value', () => {
+        expect(new Cls().isEnabledSet()).toBe(false);
+        expect(new Cls({}).isEnabledSet()).toBe(false);
+    });
+
+    it('is set by the constructor, the property, enable() and disable()', () => {
+        expect(new Cls(false).isEnabledSet()).toBe(true);
+        expect(new Cls({ enabled: true }).isEnabledSet()).toBe(true);
+
+        const byProperty = new Cls();
+        byProperty.enabled = false;
+        expect(byProperty.isEnabledSet()).toBe(true);
+        expect(byProperty.enabled).toBe(false);
+
+        expect(new Cls().enable().enabled).toBe(true);
+        expect(new Cls().disable().enabled).toBe(false);
+        expect(new Cls().disable().isEnabledSet()).toBe(true);
+    });
+
+    it('clone() is a separate copy with the same enabled state', () => {
+        const unset = new Cls();
+        expect(unset.clone().isEnabledSet()).toBe(false);
+
+        const original = new Cls(false);
+        const copy = original.clone();
+        expect(copy).not.toBe(original);
+        expect(copy).toBeInstanceOf(Cls);
+        expect(copy.enabled).toBe(false);
+
+        copy.enable();
+        expect(original.enabled).toBe(false);
+    });
+});
+
+describe('the enabled default when it is not set', () => {
+    it('matches the Google default for each control', () => {
+        expect(new CameraControl().enabled).toBe(true);
+        expect(new FullscreenControl().enabled).toBe(true);
+        expect(new MapTypeControl().enabled).toBe(true);
+        expect(new RotateControl().enabled).toBe(true);
+        expect(new StreetViewControl().enabled).toBe(true);
+        expect(new ZoomControl().enabled).toBe(true);
+        expect(new ScaleControl().enabled).toBe(false);
+    });
+});
+
+describe.each(positionedControls)('$name position', ({ Cls }) => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('setPosition() takes a valid position', () => {
+        const control = new Cls();
+        control.setPosition(ControlPosition.LEFT_TOP);
+        expect(control.position).toBe(ControlPosition.LEFT_TOP);
+    });
+
+    it('setPosition() ignores an invalid position with a warning, like the position property', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const control = new Cls({ position: ControlPosition.LEFT_TOP });
+        // @ts-expect-error - testing a value that isn't a ControlPosition
+        control.setPosition('nonsense');
+        expect(control.position).toBe(ControlPosition.LEFT_TOP);
+        expect(warn).toHaveBeenCalledTimes(1);
+    });
+
+    it('clone() copies the position', () => {
+        const control = new Cls({ position: ControlPosition.RIGHT_BOTTOM });
+        const copy = control.clone();
+        expect(copy.position).toBe(ControlPosition.RIGHT_BOTTOM);
+
+        copy.setPosition(ControlPosition.LEFT_TOP);
+        expect(control.position).toBe(ControlPosition.RIGHT_BOTTOM);
+    });
+});
+
+describe('clone() copies the settings that only some controls have', () => {
+    it('MapTypeControl map types and style', () => {
+        const control = new MapTypeControl({
+            mapTypeIds: [MapTypeId.ROADMAP, MapTypeId.SATELLITE],
+            style: MapTypeControlStyle.DROPDOWN_MENU,
+        });
+        const copy = control.clone();
+        expect(copy.hasMapType(MapTypeId.ROADMAP)).toBe(true);
+        expect(copy.hasMapType(MapTypeId.SATELLITE)).toBe(true);
+        expect(copy.hasMapType(MapTypeId.HYBRID)).toBe(false);
+        expect(copy.hybrid).toBe(false);
+        expect(copy.roadmap).toBe(true);
+        expect(copy.style).toBe(MapTypeControlStyle.DROPDOWN_MENU);
+
+        // The map type list is copied, not shared
+        copy.terrain = true;
+        expect(control.hasMapType(MapTypeId.TERRAIN)).toBe(false);
+    });
+
+    it('StreetViewControl sources', () => {
+        const control = new StreetViewControl({ sources: StreetViewSource.OUTDOOR });
+        const copy = control.clone();
+        expect(copy.sources).toEqual([StreetViewSource.OUTDOOR]);
+        expect(copy.sources).not.toBe(control.sources);
+    });
+});
+
+describe('a control object given to more than one map', () => {
+    beforeEach(() => {
+        installGoogleMaps();
+        const element = document.createElement('div');
+        element.id = 'map1';
+        document.body.appendChild(element);
+    });
+
+    afterEach(() => {
+        uninstallGoogleMaps();
+        document.body.innerHTML = '';
+    });
+
+    it.each(allControls)('is not changed when $key is set to a boolean on one map', ({ Cls, key }) => {
+        const shared = new Cls(true);
+        const map1 = new Map('#map1', { [key]: shared });
+        const map2 = new Map('#map1', { [key]: shared });
+
+        map1[key] = false;
+        expect(map1[key].enabled).toBe(false);
+        expect(shared.enabled).toBe(true);
+        expect(map2[key]).toBe(shared);
+        expect(map2[key].enabled).toBe(true);
+    });
+
+    it.each(allControls)('is not changed when setOptions() sets $key to a boolean', ({ Cls, key }) => {
+        const shared = new Cls(true);
+        const m = new Map('#map1', { [key]: shared });
+
+        m.setOptions({ [key]: false });
+        expect(m[key].enabled).toBe(false);
+        expect(shared.enabled).toBe(true);
+    });
+
+    it('keeps the rest of its settings when a map turns it off', () => {
+        const shared = new CameraControl({ position: ControlPosition.LEFT_TOP });
+        const m = new Map('#map1', { cameraControl: shared });
+
+        m.cameraControl = false;
+        expect(m.cameraControl.position).toBe(ControlPosition.LEFT_TOP);
+    });
+
+    it('is left for Google to decide on a new map', () => {
+        const m = new Map('#map1');
+        expect(m.cameraControl.isEnabledSet()).toBe(false);
+        expect(m.zoomControl.isEnabledSet()).toBe(false);
+
+        m.zoomControl = true;
+        expect(m.zoomControl.isEnabledSet()).toBe(true);
+    });
+});

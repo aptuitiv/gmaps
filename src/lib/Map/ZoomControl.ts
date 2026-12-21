@@ -23,12 +23,16 @@ export type ZoomControlOptions = {
  */
 export class ZoomControl {
     /**
-     * Holds whether the Zoom control is enabled or not
+     * Holds whether the Zoom control is enabled or not.
+     *
+     * This stays undefined until it's set. Then the map doesn't pass a value for the control to
+     * Google, so Google decides whether to show it. That matters for disableDefaultUI: Google
+     * hides the default controls with it, but a control that's explicitly enabled still shows.
      *
      * @private
-     * @type {boolean}
+     * @type {boolean|undefined}
      */
-    #enabled: boolean = true;
+    #enabled: boolean | undefined;
 
     /**
      * The position of the control on the map
@@ -65,10 +69,13 @@ export class ZoomControl {
     /**
      * Get whether the Zoom control is enabled.
      *
+     * If it hasn't been set, this returns Google's default (true). In that case Google decides
+     * whether to show the control, so it's hidden if the map's disableDefaultUI option is true.
+     *
      * @returns {boolean}
      */
     get enabled(): boolean {
-        return this.#enabled;
+        return this.#enabled ?? true;
     }
 
     /**
@@ -80,6 +87,17 @@ export class ZoomControl {
         if (isBoolean(value)) {
             this.#enabled = value;
         }
+    }
+
+    /**
+     * Get whether the enabled state of the Zoom control has been set.
+     *
+     * When it hasn't, the map leaves it to Google to decide whether to show the control.
+     *
+     * @returns {boolean}
+     */
+    isEnabledSet(): boolean {
+        return isBoolean(this.#enabled);
     }
 
     /**
@@ -133,8 +151,23 @@ export class ZoomControl {
      * @returns {ZoomControl}
      */
     setPosition(position: ControlPositionValue): ZoomControl {
-        this.#position = position;
+        this.position = position;
         return this;
+    }
+
+    /**
+     * Make a copy of the Zoom control.
+     *
+     * The map uses this when the control is turned on or off with a boolean, so that it doesn't
+     * change a control object that was also given to other maps.
+     *
+     * @returns {ZoomControl}
+     */
+    clone(): ZoomControl {
+        const control = new ZoomControl();
+        control.#enabled = this.#enabled;
+        control.#position = this.#position;
+        return control;
     }
 
     /**

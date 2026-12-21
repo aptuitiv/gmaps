@@ -7,7 +7,17 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+### Added
+
 - Added Camera Control configuration support for the map.
+- Added `isEnabledSet()` and `clone()` to the built-in map controls.
+
+### Fixed
+
+- `disableDefaultUI` now hides the built-in map controls. The map used to always pass each control's enabled state to Google, and an explicit value overrides `disableDefaultUI`. Now it only passes it for a control that was enabled or disabled explicitly, and leaves the rest to Google's defaults.
+- `setPosition()` on the map controls now ignores an invalid position with a warning, like the `position` property does.
+- Turning a control on or off with a boolean no longer changes a control object that was given to other maps too.
+- A map no longer waits forever when one of its controls can't be converted for Google. The error now reaches `show()`/`load()` and the control setters log it instead of leaving an unhandled rejection.
 
 ## [0.32.2] - 2026-12-09
 
