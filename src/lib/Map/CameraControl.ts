@@ -15,7 +15,8 @@ export type CameraControlOptions = {
     // Whether the CameraControl object is enabled
     enabled?: boolean;
     // The initial display position of the control.
-    // Default: ControlPosition.INLINE_END_BLOCK_END
+    // Default: ControlPosition.INLINE_START_BLOCK_END. When it isn't set, the control
+    // is left where Google puts it.
     position?: ControlPositionValue;
 };
 
@@ -38,12 +39,15 @@ export class CameraControl {
     /**
      * The position of the control on the map
      *
+     * This stays undefined until it's set. Then the position isn't passed to Google, and the
+     * control is left where Google puts it.
+     *
      * https://developers.google.com/maps/documentation/javascript/reference/control#ControlPosition
      *
      * @private
-     * @type {ControlPosition}
+     * @type {ControlPosition|undefined}
      */
-    #position: ControlPositionValue = ControlPosition.INLINE_END_BLOCK_END;
+    #position: ControlPositionValue | undefined;
 
     /**
      * Class constructor
@@ -104,10 +108,12 @@ export class CameraControl {
     /**
      * Get the camera control position
      *
+     * If it hasn't been set, this returns Google's default position.
+     *
      * @returns {ControlPosition}
      */
     get position(): ControlPositionValue {
-        return this.#position;
+        return this.#position ?? ControlPosition.INLINE_START_BLOCK_END;
     }
 
     /**
@@ -182,7 +188,8 @@ export class CameraControl {
                 .whenLoaded()
                 .then(() => {
                     resolve({
-                        position: convertControlPosition(this.#position),
+                        // Only passed when it has been set, so that Google's default is used otherwise
+                        ...(this.#position ? { position: convertControlPosition(this.#position) } : {}),
                     });
                 })
                 .catch(reject);

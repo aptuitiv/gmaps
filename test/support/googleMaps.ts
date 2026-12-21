@@ -1293,6 +1293,11 @@ const buildMaps = () => ({
         BLOCK_START_INLINE_START: 1,
         BLOCK_END_INLINE_END: 2,
     },
+    MapTypeControlStyle: {
+        DEFAULT: 0,
+        DROPDOWN_MENU: 2,
+        HORIZONTAL_BAR: 1,
+    },
 });
 
 /**

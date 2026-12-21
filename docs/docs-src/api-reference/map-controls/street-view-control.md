@@ -96,7 +96,7 @@ StreetViewControlOptions is an object containing the configuration options for t
 | Property  | Type   | Description                             |
 |-----------|--------|-----------------------------------------|
 | enabled | boolean | Whether the Street View control is enabled and will display on the map. If it isn't set, Google decides whether to show the control, and the map's [disableDefaultUI](/api-reference/map#disabledefaultui) option hides it. |
-| position | [ControlPosition](/api-reference/constants#controlposition) | The display position of the control. |
+| position | [ControlPosition](/api-reference/constants#controlposition) | The display position of the control. If it hasn't been set, this is Google's default position. |
 | sources | [StreetViewSource](/api-reference/constants#streetviewsource)[] | The sources for the street view. |
 
 ## Methods

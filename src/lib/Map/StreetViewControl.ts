@@ -20,7 +20,9 @@ export type StreetViewControlOptions = {
     // Whether the StreetViewControl object is enabled
     enabled?: boolean;
     // The initial display position of the control.
-    // Default: ControlPosition.INLINE_END_BLOCK_END
+    // Google doesn't document a default. It puts the control with the zoom and pan controls, which
+    // are at ControlPosition.INLINE_END_BLOCK_END. When it isn't set, the control is left where
+    // Google puts it.
     position?: ControlPositionValue;
     // The sources for the street view control
     sources?: StreetViewSourceValue | StreetViewSourceValue[];
@@ -45,12 +47,15 @@ export class StreetViewControl {
     /**
      * The position of the control on the map
      *
+     * This stays undefined until it's set. Then the position isn't passed to Google, and the
+     * control is left where Google puts it.
+     *
      * https://developers.google.com/maps/documentation/javascript/reference/control#ControlPosition
      *
      * @private
-     * @type {ControlPosition}
+     * @type {ControlPosition|undefined}
      */
-    #position: ControlPositionValue = ControlPosition.INLINE_END_BLOCK_END;
+    #position: ControlPositionValue | undefined;
 
     /**
      * The sources of the street view control
@@ -122,10 +127,13 @@ export class StreetViewControl {
     /**
      * Get the street view control position
      *
+     * If it hasn't been set, this returns INLINE_END_BLOCK_END. Google doesn't document a default
+     * for this control, but puts it with the zoom and pan controls, which are there by default.
+     *
      * @returns {ControlPosition}
      */
     get position(): ControlPositionValue {
-        return this.#position;
+        return this.#position ?? ControlPosition.INLINE_END_BLOCK_END;
     }
 
     /**
@@ -237,7 +245,8 @@ export class StreetViewControl {
                 .whenLoaded()
                 .then(() => {
                 resolve({
-                    position: convertControlPosition(this.#position),
+                    // Only passed when it has been set, so that Google's default is used otherwise
+                    ...(this.#position ? { position: convertControlPosition(this.#position) } : {}),
                     // The StreetViewSource values are the same strings that Google's StreetViewSource enum uses
                     sources: this.#sources as unknown as google.maps.StreetViewSource[],
                 });

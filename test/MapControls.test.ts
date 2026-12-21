@@ -19,6 +19,7 @@ import { ScaleControl } from '../src/lib/Map/ScaleControl';
 import { StreetViewControl } from '../src/lib/Map/StreetViewControl';
 import { ZoomControl } from '../src/lib/Map/ZoomControl';
 import { ControlPosition, MapTypeControlStyle, MapTypeId, StreetViewSource } from '../src/lib/constants';
+import { loader } from '../src/lib/Loader';
 import { installGoogleMaps, uninstallGoogleMaps } from './support/googleMaps';
 
 // The controls that have a position, with the map property each one is stored under
@@ -110,6 +111,47 @@ describe.each(positionedControls)('$name position', ({ Cls }) => {
 
         copy.setPosition(ControlPosition.LEFT_TOP);
         expect(control.position).toBe(ControlPosition.RIGHT_BOTTOM);
+    });
+});
+
+describe('the position when it is not set', () => {
+    it("is Google's default for each control", () => {
+        expect(new CameraControl().position).toBe(ControlPosition.INLINE_START_BLOCK_END);
+        expect(new FullscreenControl().position).toBe(ControlPosition.INLINE_END_BLOCK_START);
+        expect(new MapTypeControl().position).toBe(ControlPosition.BLOCK_START_INLINE_START);
+        expect(new RotateControl().position).toBe(ControlPosition.INLINE_END_BLOCK_END);
+        // Google doesn't document one for Street View. See StreetViewControl.position.
+        expect(new StreetViewControl().position).toBe(ControlPosition.INLINE_END_BLOCK_END);
+        expect(new ZoomControl().position).toBe(ControlPosition.INLINE_END_BLOCK_END);
+    });
+});
+
+describe.each(positionedControls)('$name toGoogle() position', ({ Cls }) => {
+    beforeEach(() => {
+        installGoogleMaps();
+        // toGoogle() waits for the Google library, which isn't loaded in the tests
+        vi.spyOn(loader(), 'whenLoaded').mockResolvedValue();
+    });
+
+    afterEach(() => {
+        uninstallGoogleMaps();
+        vi.restoreAllMocks();
+    });
+
+    it('leaves the position out when it has not been set, so Google uses its default', async () => {
+        const options = await new Cls().toGoogle();
+        expect(options).not.toHaveProperty('position');
+    });
+
+    it('passes the position when it has been set', async () => {
+        const options = await new Cls({ position: ControlPosition.BLOCK_END_INLINE_END }).toGoogle();
+        // The test stub's google.maps.ControlPosition.BLOCK_END_INLINE_END
+        expect(options).toHaveProperty('position', 2);
+    });
+
+    it('clone() keeps an unset position unset', async () => {
+        const options = await new Cls().clone().toGoogle();
+        expect(options).not.toHaveProperty('position');
     });
 });
 

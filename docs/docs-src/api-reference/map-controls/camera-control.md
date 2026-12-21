@@ -88,14 +88,14 @@ CameraControlOptions is an object containing the configuration options for the C
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
 | enabled | boolean | true | Whether the Camera control is enabled and will display on the map. If it isn't set, Google decides whether to show the control, and the map's [disableDefaultUI](/api-reference/map#disabledefaultui) option hides it. |
-| position | [ControlPosition](/api-reference/constants#controlposition) | `INLINE_END_BLOCK_END` | The display position of the control. |
+| position | [ControlPosition](/api-reference/constants#controlposition) | `INLINE_START_BLOCK_END` | The display position of the control. |
 
 ## Properties
 
 | Property  | Type   | Description                             |
 |-----------|--------|-----------------------------------------|
 | enabled | boolean | Whether the Camera control is enabled and will display on the map. If it isn't set, Google decides whether to show the control, and the map's [disableDefaultUI](/api-reference/map#disabledefaultui) option hides it. |
-| position | [ControlPosition](/api-reference/constants#controlposition) | The display position of the control. |
+| position | [ControlPosition](/api-reference/constants#controlposition) | The display position of the control. If it hasn't been set, this is Google's default position. |
 
 ## Methods
 

@@ -95,7 +95,7 @@ ZoomControlOptions is an object containing the configuration options for the Zoo
 | Property  | Type   | Description                             |
 |-----------|--------|-----------------------------------------|
 | enabled | boolean | Whether the Zoom control is enabled and will display on the map. If it isn't set, Google decides whether to show the control, and the map's [disableDefaultUI](/api-reference/map#disabledefaultui) option hides it. |
-| position | [ControlPosition](/api-reference/constants#controlposition) | The display position of the control. |
+| position | [ControlPosition](/api-reference/constants#controlposition) | The display position of the control. If it hasn't been set, this is Google's default position. |
 
 ## Methods
 

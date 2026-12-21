@@ -103,7 +103,7 @@ MapTypeControlOptions is an object containing the configuration options for the 
 |-----------|--------|-----------------------------------------|
 | enabled | boolean | Whether the Map Type control is enabled and will display on the map. If it isn't set, Google decides whether to show the control, and the map's [disableDefaultUI](/api-reference/map#disabledefaultui) option hides it. |
 | hybrid | boolean | Whether the hybrid map type is used. |
-| position | [ControlPosition](/api-reference/constants#controlposition) | The display position of the control. |
+| position | [ControlPosition](/api-reference/constants#controlposition) | The display position of the control. If it hasn't been set, this is Google's default position. |
 | roadmap | boolean | Whether the roadmap map type is used. |
 | satellite | boolean | Whether the satellite map type is used. |
 | style | [MapTypeControlStyle](/api-reference/constants#maptypecontrolstyle) | The style of the control. |

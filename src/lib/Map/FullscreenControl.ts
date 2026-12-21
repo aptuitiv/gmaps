@@ -14,7 +14,8 @@ export type FullscreenControlOptions = {
     // Whether the FullscreenControl object is enabled
     enabled?: boolean;
     // The initial display position of the control.
-    // Default: ControlPosition.INLINE_END_BLOCK_START
+    // Default: ControlPosition.INLINE_END_BLOCK_START. When it isn't set, the control
+    // is left where Google puts it.
     position?: ControlPositionValue;
 };
 
@@ -37,12 +38,15 @@ export class FullscreenControl {
     /**
      * The position of the control on the map
      *
+     * This stays undefined until it's set. Then the position isn't passed to Google, and the
+     * control is left where Google puts it.
+     *
      * https://developers.google.com/maps/documentation/javascript/reference/control#ControlPosition
      *
      * @private
-     * @type {ControlPosition}
+     * @type {ControlPosition|undefined}
      */
-    #position: ControlPositionValue = ControlPosition.INLINE_END_BLOCK_START;
+    #position: ControlPositionValue | undefined;
 
     /**
      * Class constructor
@@ -103,10 +107,12 @@ export class FullscreenControl {
     /**
      * Get the fullscreen control position
      *
+     * If it hasn't been set, this returns Google's default position.
+     *
      * @returns {ControlPosition}
      */
     get position(): ControlPositionValue {
-        return this.#position;
+        return this.#position ?? ControlPosition.INLINE_END_BLOCK_START;
     }
 
     /**
@@ -181,7 +187,8 @@ export class FullscreenControl {
                 .whenLoaded()
                 .then(() => {
                 resolve({
-                    position: convertControlPosition(this.#position),
+                    // Only passed when it has been set, so that Google's default is used otherwise
+                    ...(this.#position ? { position: convertControlPosition(this.#position) } : {}),
                 });
             })
                 .catch(reject);

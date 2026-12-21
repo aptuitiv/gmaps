@@ -15,6 +15,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 ### Fixed
 
 - `disableDefaultUI` now hides the built-in map controls. The map used to always pass each control's enabled state to Google, and an explicit value overrides `disableDefaultUI`. Now it only passes it for a control that was enabled or disabled explicitly, and leaves the rest to Google's defaults.
+- The Camera and Rotate controls showed in the wrong place by default. Their default positions didn't match Google's, and the map always passed a position to Google. A control's position is now only passed when it has been set, so Google places the control otherwise. The `position` property returns Google's default when it hasn't been set.
 - `setPosition()` on the map controls now ignores an invalid position with a warning, like the `position` property does.
 - Turning a control on or off with a boolean no longer changes a control object that was given to other maps too.
 - A map no longer waits forever when one of its controls can't be converted for Google. The error now reaches `show()`/`load()` and the control setters log it instead of leaving an unhandled rejection.

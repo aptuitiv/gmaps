@@ -26,7 +26,8 @@ export type MapTypeControlOptions = {
     // Default: [ROADMAP, SATELLITE, HYBRID, TERRAIN]
     mapTypeIds?: MapTypeIdValue[];
     // The initial display position of the control.
-    // Default: ControlPosition.BLOCK_START_INLINE_START
+    // Default: ControlPosition.BLOCK_START_INLINE_START. When it isn't set, the control
+    // is left where Google puts it.
     position?: ControlPositionValue;
     // The style of the control.
     // Default: MapTypeControlStyle.DEFAULT
@@ -62,12 +63,15 @@ export class MapTypeControl {
     /**
      * The position of the control on the map
      *
+     * This stays undefined until it's set. Then the position isn't passed to Google, and the
+     * control is left where Google puts it.
+     *
      * https://developers.google.com/maps/documentation/javascript/reference/control#ControlPosition
      *
      * @private
-     * @type {ControlPosition}
+     * @type {ControlPosition|undefined}
      */
-    #position: ControlPositionValue = ControlPosition.BLOCK_START_INLINE_START;
+    #position: ControlPositionValue | undefined;
 
     /**
      * The style of the control
@@ -205,10 +209,12 @@ export class MapTypeControl {
     /**
      * Get the map type control position
      *
+     * If it hasn't been set, this returns Google's default position.
+     *
      * @returns {ControlPosition}
      */
     get position(): ControlPositionValue {
-        return this.#position;
+        return this.#position ?? ControlPosition.BLOCK_START_INLINE_START;
     }
 
     /**
@@ -433,7 +439,8 @@ export class MapTypeControl {
                 .then(() => {
                 resolve({
                     mapTypeIds: this.#mapTypeIds,
-                    position: convertControlPosition(this.#position),
+                    // Only passed when it has been set, so that Google's default is used otherwise
+                    ...(this.#position ? { position: convertControlPosition(this.#position) } : {}),
                     // position: 21,
                     // style: this.#style,
                     // style: 2,
