@@ -155,6 +155,39 @@ describe.each(positionedControls)('$name toGoogle() position', ({ Cls }) => {
     });
 });
 
+describe('MapTypeControl style', () => {
+    afterEach(() => {
+        vi.restoreAllMocks();
+    });
+
+    it('takes a valid style through the option, the property and setStyle()', () => {
+        expect(new MapTypeControl({ style: MapTypeControlStyle.HORIZONTAL_BAR }).style).toBe(
+            MapTypeControlStyle.HORIZONTAL_BAR,
+        );
+
+        const control = new MapTypeControl();
+        control.style = MapTypeControlStyle.DROPDOWN_MENU;
+        expect(control.style).toBe(MapTypeControlStyle.DROPDOWN_MENU);
+        control.setStyle(MapTypeControlStyle.DEFAULT);
+        expect(control.style).toBe(MapTypeControlStyle.DEFAULT);
+    });
+
+    it('ignores an invalid style with a warning, like the position', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const control = new MapTypeControl({ style: MapTypeControlStyle.DROPDOWN_MENU });
+
+        // @ts-expect-error - testing a value that isn't a MapTypeControlStyle
+        control.style = 'nonsense';
+        // @ts-expect-error - testing a value that isn't a MapTypeControlStyle
+        control.setStyle('nonsense');
+        // @ts-expect-error - testing a value that isn't a MapTypeControlStyle
+        expect(new MapTypeControl({ style: 'nonsense' }).style).toBe(MapTypeControlStyle.DEFAULT);
+
+        expect(control.style).toBe(MapTypeControlStyle.DROPDOWN_MENU);
+        expect(warn).toHaveBeenCalledTimes(3);
+    });
+});
+
 describe('clone() copies the settings that only some controls have', () => {
     it('MapTypeControl map types and style', () => {
         const control = new MapTypeControl({

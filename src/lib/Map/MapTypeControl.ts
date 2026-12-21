@@ -288,7 +288,12 @@ export class MapTypeControl {
      * @param {MapTypeControlStyleValue} value The style of the control
      */
     set style(value: MapTypeControlStyleValue) {
-        this.#style = value;
+        if (Object.values(MapTypeControlStyle).includes(value)) {
+            this.#style = value;
+        } else {
+            // eslint-disable-next-line no-console
+            console.warn('The MapType style that you provided is not valid. You provided: ', value);
+        }
     }
 
     /**
@@ -402,7 +407,7 @@ export class MapTypeControl {
      * @returns {MapTypeControl}
      */
     setStyle(style: MapTypeControlStyleValue): MapTypeControl {
-        this.#style = style;
+        this.style = style;
         return this;
     }
 
