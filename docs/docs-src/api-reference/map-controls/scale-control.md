@@ -5,6 +5,8 @@
 
 The ScaleControl object is used to configure the [Scale control](https://developers.google.com/maps/documentation/javascript/controls) on the map.
 
+![scale control](@site/static/img/scale-control.png)
+
 The ScaleControl object lets you enable or disable the Scale control. By default it is disabled.
 
 [See the Map Controls guide page for more information](/guides/map/controls).

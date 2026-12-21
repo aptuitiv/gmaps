@@ -248,6 +248,7 @@ const sidebars: SidebarsConfig = {
                     },
                     items: [
                         'api-reference/map-controls/button',
+                        'api-reference/map-controls/camera-control',
                         'api-reference/map-controls/control',
                         'api-reference/map-controls/fullscreen-control',
                         'api-reference/map-controls/location-control',

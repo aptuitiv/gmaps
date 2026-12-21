@@ -5,6 +5,8 @@
 
 The FullscreenControl object is used to configure the [Fullscreen control](https://developers.google.com/maps/documentation/javascript/controls) on the map.
 
+![fullscreen control](@site/static/img/fullscreen-control.png)
+
 The FullscreenControl object lets you change the position of the fullscreen control.
 
 [See the Map Controls guide page for more information](/guides/map/controls).

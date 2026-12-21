@@ -23,6 +23,7 @@ import {
     MapTypeId,
     MapTypeIdValue,
 } from './constants';
+import { cameraControl, CameraControl } from './Map/CameraControl';
 import { DataFeature } from './DataFeature';
 import { DataLayer, LoadOptions } from './DataLayer';
 import { loader } from './Loader';
@@ -171,6 +172,14 @@ export class Map extends Evented {
      * @type {LatLngBounds|undefined}
      */
     #bounds: LatLngBounds | undefined;
+
+    /**
+     * Holds the camera control object
+     *
+     * @private
+     * @type {CameraControl}
+     */
+    #cameraControl: CameraControl;
 
     /**
      * Holds the custom controls that need to be added to the map
@@ -450,6 +459,7 @@ export class Map extends Evented {
         super('map', 'Map');
 
         // Set some default values
+        this.#cameraControl = cameraControl();
         this.#fullscreenControl = fullscreenControl();
         this.#mapTypeControl = mapTypeControl();
         this.#rotateControl = rotateControl();
@@ -486,6 +496,38 @@ export class Map extends Evented {
                 console.error('A map init hook threw an error. The map was still created.', error);
             }
         });
+    }
+
+    /**
+     * Get the camera control object
+     *
+     * @returns {CameraControl}
+     */
+    get cameraControl(): CameraControl {
+        return this.#cameraControl;
+    }
+
+    /**
+     * Set the camera control object, or whether to display the camera control
+     *
+     * @param {boolean|CameraControl} value The camera control option
+     */
+    set cameraControl(value: boolean | CameraControl) {
+        if (isBoolean(value)) {
+            this.#cameraControl.enabled = value;
+        } else if (value instanceof CameraControl) {
+            this.#cameraControl = value;
+        }
+
+        const map = this.#map;
+        if (map) {
+            this.#cameraControl.toGoogle().then((cameraControlOptions) => {
+                map.setOptions({
+                    cameraControl: this.#cameraControl.enabled,
+                    cameraControlOptions,
+                });
+            });
+        }
     }
 
     /**
@@ -1421,6 +1463,10 @@ export class Map extends Evented {
 
             // Get async map options
             (async () => {
+                // Camera control
+                mapOptions.cameraControl = this.#cameraControl.enabled;
+                const cameraControlOptions = await this.#cameraControl.toGoogle();
+                mapOptions.cameraControlOptions = cameraControlOptions;
                 // Full screen control
                 mapOptions.fullscreenControl = this.#fullscreenControl.enabled;
                 const fullscreenControlOptions = await this.#fullscreenControl.toGoogle();
@@ -1513,9 +1559,11 @@ export class Map extends Evented {
             const googleBounds = this.#map?.getBounds();
             if (googleBounds) {
                 const bounds = new LatLngBounds();
-                bounds.union(googleBounds).then(() => {
-                    resolve(bounds);
-                })
+                bounds
+                    .union(googleBounds)
+                    .then(() => {
+                        resolve(bounds);
+                    })
                     .catch(reject);
             } else {
                 // The map isn't set up yet, or it doesn't have bounds yet
@@ -2225,11 +2273,19 @@ export class Map extends Evented {
                     this.longitude = options.longitude;
                 }
             }
+
             if (center.isValid()) {
                 this.#options.center = center;
             }
             if (isBoolean(options.disableDefaultUI)) {
                 this.disableDefaultUI = options.disableDefaultUI;
+            }
+            if (isDefined(options.cameraControl)) {
+                if (isBoolean(options.cameraControl)) {
+                    this.#cameraControl.enabled = options.cameraControl;
+                } else if (options.cameraControl instanceof CameraControl) {
+                    this.#cameraControl = options.cameraControl;
+                }
             }
             if (typeof options.fullscreenControl !== 'undefined') {
                 if (isBoolean(options.fullscreenControl)) {
@@ -2585,9 +2641,9 @@ export class Map extends Evented {
                             map.controls[convertControlPosition(control.position)].push(control.element);
                         });
                     }
-                        this.#customControls = [];
+                    this.#customControls = [];
 
-                        resolve();
+                    resolve();
                 })
                 .catch(reject);
         });

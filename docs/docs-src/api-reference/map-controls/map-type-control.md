@@ -5,6 +5,8 @@
 
 The MapTypeControl object is used to configure the [Map Type control](https://developers.google.com/maps/documentation/javascript/controls) on the map.
 
+![map type control](@site/static/img/maptype-control.png)
+
 You can change the position, the map types to use, and the display of the map type control.
 
 [See the Map Controls guide page for more information](/guides/map/controls).

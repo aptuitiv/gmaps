@@ -5,6 +5,8 @@
 
 The StreetViewControl object is used to configure the [Street View control](https://developers.google.com/maps/documentation/javascript/controls) on the map.
 
+![street control](@site/static/img/street-view-control.png)
+
 The StreetViewControl object lets you change the position and the sources of the Street View control.
 
 [See the Map Controls guide page for more information](/guides/map/controls).

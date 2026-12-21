@@ -7,6 +7,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+- Added Camera Control configuration support for the map.
+
 ## [0.32.2] - 2026-12-09
 
 - No changes - fixed improper git merge where the changes from the last release weren't included.

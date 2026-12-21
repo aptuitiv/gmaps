@@ -3,6 +3,7 @@
 =========================================================================== */
 
 import { Libraries } from '@googlemaps/js-api-loader';
+import { CameraControl } from './CameraControl';
 import { LatLng, LatLngValue } from '../LatLng';
 import { FullscreenControl } from './FullscreenControl';
 import { MapTypeControl } from './MapTypeControl';
@@ -17,6 +18,8 @@ import { ZoomControl } from './ZoomControl';
 // The options that will be passed to the Google Maps map object
 export type GMMapOptions = {
     backgroundColor?: string;
+    cameraControl?: boolean;
+    cameraControlOptions?: google.maps.CameraControlOptions;
     center?: LatLng;
     clickableIcons?: boolean;
     colorScheme?: string;
@@ -64,6 +67,10 @@ export type MapOptions = {
     // when the tiiles have not yet loaded as the user pans. This option can only be set when the map is initialized.
     // https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.backgroundColor
     backgroundColor?: string;
+    // The Camera control object to configure how the Camera control displayed,
+    // or a boolean to disable/enable the Camera control.
+    // https://developers.google.com/maps/documentation/javascript/controls
+    cameraControl?: boolean | CameraControl;
     // The center point for the map.
     // This is an alternate to setting the latitude and longitude separately.
     center?: LatLngValue;

@@ -7,9 +7,87 @@ There are multiple map controls that you can configure for Google Maps. You can 
 
 See the [Google maps controls documentation](https://developers.google.com/maps/documentation/javascript/controls) for more information about the built-in map controls.
 
+## Camera control
+
+The Camera control combines zooming and panning into one control.
+
+![camera control](@site/static/img/camera-control.png)
+
+You can do the following with the Camera control:
+
+- [Disable or enable the Camera control](#disable-or-enable-the-camera-control).
+- [Configure the Camera control](#configure-the-camera-control).
+
+### Disable or enable the Camera control
+
+You can disable the Camera control by setting the `cameraControl` value to `false`.
+
+You can do this when you create the map object.
+
+```js
+const map = G.map('map', {
+    center: [40.7128, -74.0060],
+    cameraControl: false,
+});
+```
+
+Or you can do it with the `cameraControl` property. This can be set before or after the map has been displayed.
+
+```js
+map.cameraControl = false.
+```
+
+By default the Camera control is enabled, but you can explicity set it as enabled if you want. You can set this when the map object is first created.
+
+```js
+const map = G.map('map', {
+    center: [40.7128, -74.0060],
+    cameraControl: true,
+});
+```
+
+Or you can do it with the `cameraControl` property. You would typically do this if the Camera control was previously disabled. This can be set before or after the map has been displayed.
+
+```js
+map.cameraControl = true.
+```
+
+### Configure the Camera control
+
+To configure the Camera control you'll use the [CameraControl](/api-reference/map-controls/camera-control) object. This is typically passed in the options when creating the map object.
+
+```js
+const cameraControl = G.cameraControl({
+    position: G.ControlPosition.LEFT_CENTER,
+});
+
+const map = G.map('map', {
+    center: [40.7128, -74.0060],
+    cameraControl: cameraControl,
+});
+```
+
+You can also set the `cameraControl` property to set or update the configuration.
+
+```js
+map.cameraControl = G.cameraControl({
+    position: G.ControlPosition.LEFT_CENTER,
+});
+```
+
+You can also get the existing object and then update it.
+
+```js
+const existingControl = map.cameraControl.
+existingControl.position = [G.ControlPosition.BLOCK_START_INLINE_CENTER];
+map.cameraControl = existingControl.
+```
+
 ## Fullscreen control
 
 The Fullscreen control lets the user display the map in fullscreen mode.
+
+![fullscreen control](@site/static/img/fullscreen-control.png)
 
 You can do the following with the Fullscreen control:
 
@@ -84,6 +162,8 @@ map.fullscreenControl = existingControl.
 ## Map Type control
 
 The Map Type control lets the user change the map type.
+
+![map type control](@site/static/img/maptype-control.png)
 
 You can do the following with the Map Type control:
 
@@ -161,7 +241,7 @@ map.mapTypeControl = existingMapTypeControl.
 
 ## Rotate control
 
-The Rotate control lets the user display the map in rotate mode.
+The Rotate control lets the user change the viewing angle and orientation, letting a user tilt the perspective into a 3D view and spin the map's compass direction.
 
 You can do the following with the Rotate control:
 
@@ -235,7 +315,9 @@ map.rotateControl = existingControl.
 
 ## Scale control
 
-The Scale control lets the user display the map in scale mode.
+The Scale control lets the user display the scale for the map.
+
+![scale control](@site/static/img/scale-control.png)
 
 You can do the following with the Scale control:
 
@@ -309,12 +391,14 @@ map.scaleControl = existingControl.
 
 ## Street View control
 
-The Street View control lets the user display the map in scale mode.
+The Street View control lets the user view the map in street view.
+
+![street control](@site/static/img/street-view-control.png)
 
 You can do the following with the Street View control:
 
-- [Disable or enable the Street View control](#disable-or-enable-the-scale-control).
-- [Configure the Street View control](#configure-the-scale-control).
+- [Disable or enable the Street View control](#disable-or-enable-the-street-view-control).
+- [Configure the Street View control](#configure-the-street-view-control).
 
 ### Disable or enable the Street View control
 
@@ -352,7 +436,7 @@ map.streetViewControl = true.
 
 ### Configure the Street View control
 
-To configure the Street View control you'll use the [StreetViewControl](/api-reference/map-controls/scale-control) object. This is typically passed in the options when creating the map object.
+To configure the Street View control you'll use the [StreetViewControl](/api-reference/map-controls/street-view-control) object. This is typically passed in the options when creating the map object.
 
 ```js
 const streetViewControl = G.streetViewControl({
@@ -385,7 +469,9 @@ map.streetViewControl = existingControl.
 
 ## Zoom control
 
-The Zoom control lets the user display the map in zoom mode.
+The Zoom control lets the user zoom the map in and out.
+
+![zoom control](@site/static/img/zoom-control.png)
 
 You can do the following with the Zoom control:
 

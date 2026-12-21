@@ -101,6 +101,7 @@ MapOptions is an object containing the configuration options for the Map object.
 |--------|------|---------|-------------|
 | apiKey | string |  | The Google Maps API key. Only pass this if you're not using [G.loader](/api-reference/loader). |
 | backgroundColor | string | | The background color of the map. This can be any valid CSS color value. The color will be visible when the tiiles have not yet loaded as the user pans. This option can only be set when the map is initialized. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.backgroundColor) |
+| cameraControl | boolean \| [CameraControl](/api-reference/map-controls/camera-control) | true | Whether to display the [Camera control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the CameraControl object to configure the Camera control. |
 | center | [LatLngValue](/api-reference/utilities/latlng#latlngvalue-type) | [0, 0] | The center point for the map. |
 | clickableIcons | boolean | true | Whether the map icons are clickable or not. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.clickableIcons) |
 | colorScheme | string | | The initial Map color scheme. This option can only be set when the map is initialized. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.colorScheme) |
@@ -202,6 +203,7 @@ You can use the plain text name for the event, or you can use the [event constan
 
 | Property  | Type   | Description                                   |
 |-----------|--------|-----------------------------------------------|
+| cameraControl | boolean \| [CameraControl](/api-reference/map-controls/camera-control) | Whether to display the [Camera control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the CameraControl object to configure the Camera control. |
 | center  | [LatLng](/api-reference/utilities/latlng) | The latitude and longitude center of the map. When setting, any [LatLngValue](/api-reference/utilities/latlng#latlngvalue-type) can be used. |
 | data | [DataLayer](/api-reference/data-layer) | The map's own data layer. Read only. |
 | disableDefaultUI | boolean | Whether to disable the default UI. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.disableDefaultUI) |
@@ -224,6 +226,27 @@ You can use the plain text name for the event, or you can use the [event constan
 | streetViewControl | boolean \| [StreetViewControl](/api-reference/map-controls/street-view-control) | Whether to display the [Street View control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the StreetViewControl object to configure the Street View control. |
 | zoom  | number | The zoom level of the map. When setting, the value can be a number or a string. |
 | zoomControl | boolean \| [ZoomControl](/api-reference/map-controls/zoom-control) | Whether to display the [Zoom control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the ZoomControl object to configure the Zoom control. |
+
+### cameraControl
+
+Get the [CameraControl](/api-reference/map-controls/camera-control) configuration, or set whether to display the [Camera control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or set the [CameraControl](/api-reference/map-controls/camera-control) configuration.
+
+```js
+// Get the current CameraControl configuration    
+const control = map.cameraControl;
+```
+
+```js
+// Disable the camera control
+map.cameraControl = false;
+```
+
+```js
+// Set the camera control configuration with a CameraControl object
+map.cameraControl = G.cameraControl({
+    position: G.ControlPosition.LEFT_CENTER,
+});
+```
 
 ### center
 

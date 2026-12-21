@@ -5,6 +5,8 @@
 
 The ZoomControl object is used to configure the [Zoom control](https://developers.google.com/maps/documentation/javascript/controls) on the map.
 
+![zoom control](@site/static/img/zoom-control.png)
+
 The ZoomControl object lets you change the position of the zoom control.
 
 [See the Map Controls guide page for more information](/guides/map/controls).
