@@ -30,6 +30,23 @@ const map = G.map('map', {
 
 Only a control that you haven't enabled or disabled is left to `disableDefaultUI`. Setting it to `true` or `false`, or using a control object made with `enabled` set, overrides `disableDefaultUI` for that control.
 
+## Changing a control that was turned off
+
+If a control was turned off, set `enabled: true` when you change its options on a map that's displayed. Otherwise it stays hidden, even if Google would show it by default. Once the map is displayed, Google keeps a control's last enabled state until it's given a new one.
+
+```js
+const map = G.map('map', {
+    center: [40.7128, -74.0060],
+    zoomControl: false,
+});
+
+// Later. Without "enabled: true" the Zoom control stays hidden.
+map.zoomControl = {
+    enabled: true,
+    position: G.ControlPosition.LEFT_TOP,
+};
+```
+
 ## Camera control
 
 The Camera control lets the user zoom and pan the map. It combines the zoom and pan buttons into one control.
