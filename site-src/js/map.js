@@ -2,7 +2,6 @@
     Javascript for the Map page
 =========================================================================== */
 
-
 /* global G */
 
 const mapObject = {
@@ -16,11 +15,16 @@ const mapObject = {
     },
     setupEvents: function () {
         // A regular function is used here to test setting the context of the event handler
-        this.map.on('click', function (e) {
-            console.log('click: ', e);
-            console.log('regular function this: ', this);
-            // e.stop();
-        }, null, this);
+        this.map.on(
+            'click',
+            function (e) {
+                console.log('click: ', e);
+                console.log('regular function this: ', this);
+                // e.stop();
+            },
+            null,
+            this,
+        );
 
         // An arrow function is used here to test setting the context of the event handler
         this.map.on('click', (e) => {
@@ -33,7 +37,7 @@ const mapObject = {
         const zoomCallback = (e) => {
             console.log('Zoom: ', e);
             console.log('named arrow function this: ', this);
-        }
+        };
         this.map.on('zoom_changed', zoomCallback);
 
         function zoomCallback2(e) {
@@ -42,8 +46,8 @@ const mapObject = {
             this.setCenter({ latitude: 36.224, longitude: 2.3522 });
         }
         this.map.on('zoom_changed', zoomCallback2, null, null);
-    }
-}
+    },
+};
 // mapObject.init();
 // mapObject.setupEvents();
 
@@ -70,7 +74,10 @@ const fullscreenControl = G.fullscreenControl({
 // );
 const restriction = G.mapRestriction();
 // restriction.latLngBounds = [[43.712, -74.227], [43.774, -74.125]];
-restriction.latLngBounds = [{ lat: 40.712, lng: -74.227 }, { lat: 40.774, lng: -74.124 }];
+restriction.latLngBounds = [
+    { lat: 40.712, lng: -74.227 },
+    { lat: 40.774, lng: -74.124 },
+];
 restriction.enabled = false;
 // const restriction = G.latLngBounds([[40.712, -74.227],
 // [40.774, -74.125]]);
@@ -88,14 +95,14 @@ const streetViewControl = G.streetViewControl({
 });
 
 const styles = G.mapStyle({
-    featureType: "road.arterial",
-    elementType: "geometry",
-    styles: [
-        { color: "#4447E8" }
-    ]
+    featureType: 'road.arterial',
+    elementType: 'geometry',
+    styles: [{ color: '#4447E8' }],
 });
 const map1 = G.map('#map1', {
-    center: [40.7128, -74.0060],
+    // cameraControl: G.cameraControl({ position: G.ControlPosition.TOP_RIGHT }),
+    cameraControl: { position: G.ControlPosition.LEFT_CENTER },
+    center: [40.7128, -74.006],
     // fullscreenControl: fullscreenControl,
     fullscreenControl: false,
     // mapTypeControl: false,
@@ -108,8 +115,8 @@ const map1 = G.map('#map1', {
     //     [40.774, -74.125]
     // ],
     // restriction: restriction,
-    // rotateControl: rotateControl,
-    scaleControl: false,
+    rotateControl: rotateControl,
+    scaleControl: true,
     // streetViewControl: streetViewControl,
     styles: styles,
     zoomControl: false,
@@ -124,9 +131,9 @@ map1.load().then(() => {
     //     [44.712, -72.227],
     //     [43.774, -71.125]
     // ];
-    map1.rotateControl = G.rotateControl({
-        position: G.ControlPosition.LEFT_BOTTOM,
-    });
+    // map1.rotateControl = G.rotateControl({
+    //     position: G.ControlPosition.LEFT_BOTTOM,
+    // });
     // map1.streetViewControl = false;
     map1.zoomControl = G.zoomControl({
         enabled: true,
@@ -233,8 +240,7 @@ enableUI.addEventListener('click', () => {
     map1.disableDefaultUI = false;
 });
 
-
-const map2 = G.map('#map2', { center: [35.6764, 139.6500] });
+const map2 = G.map('#map2', { center: [35.6764, 139.65] });
 map2.show();
 map2.setMapTypeId(G.MapTypeId.SATELLITE);
 
@@ -276,7 +282,6 @@ function getMapData() {
 //     console.log('click: ', e);
 //     // e.stop();
 // });
-
 
 // const map2 = G.map('#map2');
 

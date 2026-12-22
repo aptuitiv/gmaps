@@ -3,20 +3,23 @@
 =========================================================================== */
 
 import { Libraries } from '@googlemaps/js-api-loader';
+import { CameraControlValue } from './CameraControl';
 import { LatLng, LatLngValue } from '../LatLng';
-import { FullscreenControl } from './FullscreenControl';
-import { MapTypeControl } from './MapTypeControl';
+import { FullscreenControlValue } from './FullscreenControl';
+import { MapTypeControlValue } from './MapTypeControl';
 import { MapTypeIdValue, RenderingTypeValue } from '../constants';
 import { MapRestrictionValue } from './MapRestriction';
 import { MapStyleValue } from './MapStyle';
 import { RotateControlValue } from './RotateControl';
 import { ScaleControlValue } from './ScaleControl';
-import { StreetViewControl } from './StreetViewControl';
-import { ZoomControl } from './ZoomControl';
+import { StreetViewControlValue } from './StreetViewControl';
+import { ZoomControlValue } from './ZoomControl';
 
 // The options that will be passed to the Google Maps map object
 export type GMMapOptions = {
     backgroundColor?: string;
+    cameraControl?: boolean;
+    cameraControlOptions?: google.maps.CameraControlOptions;
     center?: LatLng;
     clickableIcons?: boolean;
     colorScheme?: string;
@@ -64,6 +67,10 @@ export type MapOptions = {
     // when the tiiles have not yet loaded as the user pans. This option can only be set when the map is initialized.
     // https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.backgroundColor
     backgroundColor?: string;
+    // The Camera control object to configure how the Camera control displayed,
+    // or a boolean to disable/enable the Camera control.
+    // https://developers.google.com/maps/documentation/javascript/controls
+    cameraControl?: CameraControlValue;
     // The center point for the map.
     // This is an alternate to setting the latitude and longitude separately.
     center?: LatLngValue;
@@ -89,7 +96,7 @@ export type MapOptions = {
     // The fullscreen control object to configure how the Fullscreen control displayed,
     // or a boolean to disable/enable the Fullscreen control.
     // https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.fullscreenControl
-    fullscreenControl?: boolean | FullscreenControl;
+    fullscreenControl?: FullscreenControlValue;
     // This controls how the API handles gestures on the map.
     // https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.gestureHandling
     gestureHandling?: string;
@@ -130,7 +137,7 @@ export type MapOptions = {
     // The map type control object to configure how the Map Type control displayed,
     // or a boolean to disable/enable the Map Type control.
     // https://developers.google.com/maps/documentation/javascript/controls
-    mapTypeControl?: boolean | MapTypeControl;
+    mapTypeControl?: MapTypeControlValue;
     // The map type ID to use for the map.
     mapTypeId?: MapTypeIdValue | string;
     // The maximum zoom level to use when fitting the map to a set of bounds.
@@ -164,11 +171,11 @@ export type MapOptions = {
     // The Rotate control object to configure how the Rotate control displayed,
     // or a boolean to disable/enable the Rotate control.
     // https://developers.google.com/maps/documentation/javascript/controls
-    rotateControl?: boolean | RotateControlValue;
+    rotateControl?: RotateControlValue;
     // The Scale control object to configure how the Scale control displayed,
     // or a boolean to disable/enable the Scale control.
     // https://developers.google.com/maps/documentation/javascript/controls
-    scaleControl?: boolean | ScaleControlValue;
+    scaleControl?: ScaleControlValue;
     // Whether to enable or disable zooming with the mouse scroll wheel. Defaults to true.
     // https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.scrollwheel
     scrollwheel?: boolean;
@@ -178,7 +185,7 @@ export type MapOptions = {
     // The Street view control object to configure how the Street view control is displayed,
     // or a boolean to disable/enable the Street view control.
     // https://developers.google.com/maps/documentation/javascript/controls
-    streetViewControl?: boolean | StreetViewControl;
+    streetViewControl?: StreetViewControlValue;
     // The styles to apply to the map types.
     // https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.styles
     styles?: MapStyleValue;
@@ -196,7 +203,7 @@ export type MapOptions = {
     // The Zoom control object to configure how the Zoom control is displayed,
     // or a boolean to disable/enable the Zoom control.
     // https://developers.google.com/maps/documentation/javascript/controls
-    zoomControl?: boolean | ZoomControl;
+    zoomControl?: ZoomControlValue;
 };
 
 // The options for the Map.locate() function

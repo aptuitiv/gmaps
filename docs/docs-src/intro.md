@@ -36,6 +36,7 @@ The different objects in the library are available under the global `G` variable
 You use one of the following functions to set up the object that you need.
 
 - [AutocompleteSearchBox](/api-reference/autocomplete-search-box): `G.autocompleteSearchBox()`
+- [CameraControl](/api-reference/map-controls/camera-control): `G.cameraControl()`
 - [FullscreenControl](/api-reference/map-controls/fullscreen-control): `G.fullscreenControl()`
 - [Geocode](/api-reference/geocoding/geocode): `G.geocode()`
 - [Icon](/api-reference/utilities/icon): `G.icon()`
