@@ -1298,6 +1298,14 @@ const buildMaps = () => ({
         DROPDOWN_MENU: 2,
         HORIZONTAL_BAR: 1,
     },
+    ScaleControlStyle: {
+        DEFAULT: 0,
+    },
+    StreetViewSource: {
+        DEFAULT: 'default',
+        GOOGLE: 'google',
+        OUTDOOR: 'outdoor',
+    },
 });
 
 /**

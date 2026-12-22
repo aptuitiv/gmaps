@@ -20,7 +20,7 @@ import { StreetViewControl } from '../src/lib/Map/StreetViewControl';
 import { ZoomControl } from '../src/lib/Map/ZoomControl';
 import { ControlPosition, MapTypeControlStyle, MapTypeId, StreetViewSource } from '../src/lib/constants';
 import { loader } from '../src/lib/Loader';
-import { installGoogleMaps, uninstallGoogleMaps } from './support/googleMaps';
+import { installGoogleMaps, mapsStats, uninstallGoogleMaps } from './support/googleMaps';
 
 // The controls that have a position, with the map property each one is stored under
 const positionedControls = [
@@ -355,5 +355,65 @@ describe('a plain options object for a control', () => {
         expect(original.enabled).toBe(true);
         // A new control, so the position that the old one had isn't kept
         expect(m.zoomControl.position).toBe(ControlPosition.INLINE_END_BLOCK_END);
+    });
+});
+
+describe('a control replaced while the map is being created', () => {
+    beforeEach(() => {
+        installGoogleMaps();
+        document.body.innerHTML = '';
+        vi.spyOn(loader(), 'load').mockResolvedValue(undefined as never);
+        vi.spyOn(loader(), 'whenLoaded').mockResolvedValue(undefined as never);
+    });
+
+    afterEach(() => {
+        vi.restoreAllMocks();
+        uninstallGoogleMaps();
+        document.body.innerHTML = '';
+    });
+
+    /**
+     * Put a map element on the page that looks visible, so the map is created right away rather
+     * than waiting on an IntersectionObserver
+     *
+     * @returns {HTMLElement}
+     */
+    const visibleMapElement = (): HTMLElement => {
+        const element = document.createElement('div');
+        element.id = 'map1';
+        Object.defineProperty(element, 'offsetHeight', { value: 400 });
+        Object.defineProperty(element, 'offsetWidth', { value: 400 });
+        document.body.appendChild(element);
+        return element;
+    };
+
+    it('passes the new control to the map once it exists', async () => {
+        visibleMapElement();
+        const m = new Map('#map1');
+        // The zoom control is the last one added to the map options. Turning the camera control
+        // off while it's being converted replaces the camera control after its options were made.
+        vi.spyOn(m.zoomControl, 'toGoogle').mockImplementation(async () => {
+            m.cameraControl = false;
+            return {};
+        });
+
+        await m.show();
+
+        const created = mapsStats.lastInstanceOf('Map');
+        expect(created).toBeDefined();
+        expect(mapsStats.callsTo('Map', 'constructor')[0].args[1].cameraControl).toBeUndefined();
+        // Passed to the map after it was created
+        await vi.waitFor(() => {
+            expect(created.__values.cameraControl).toBe(false);
+        });
+    });
+
+    it('leaves the controls alone when none were replaced', async () => {
+        visibleMapElement();
+        const m = new Map('#map1');
+
+        await m.show();
+
+        expect(mapsStats.callsTo('Map', 'setOptions')).toHaveLength(0);
     });
 });

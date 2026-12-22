@@ -205,6 +205,19 @@ export class Map extends Evented {
     #cameraControl: CameraControl;
 
     /**
+     * Holds the built-in control objects that the map options were made from, keyed by the
+     * Google map option for each control, like 'zoomControl'.
+     *
+     * The options are made while waiting on each control in turn, so a control could be replaced
+     * before the Google map is created. The setters can't pass it to the map yet, so this is
+     * compared with the current controls once the map exists. See #applyChangedControls().
+     *
+     * @private
+     * @type {Record<string, BuiltInControl>}
+     */
+    #controlsInMapOptions: Record<string, BuiltInControl> = {};
+
+    /**
      * Holds the custom controls that need to be added to the map
      *
      * @private
@@ -1461,6 +1474,7 @@ export class Map extends Evented {
             // Otherwise Google decides whether to show the control, which is what lets the
             // disableDefaultUI option hide it. An explicit true would override disableDefaultUI.
             const addControl = async (key: string, control: BuiltInControl) => {
+                this.#controlsInMapOptions[key] = control;
                 googleOptions[`${key}Options`] = await control.toGoogle();
                 if (control.isEnabledSet()) {
                     googleOptions[key] = control.enabled;
@@ -1488,6 +1502,44 @@ export class Map extends Evented {
                 resolve(mapOptions);
             })().catch(reject);
         });
+    }
+
+    /**
+     * Get the current built-in control objects, keyed by the Google map option for each control
+     *
+     * @private
+     * @returns {Record<string, BuiltInControl>}
+     */
+    #getBuiltInControls(): Record<string, BuiltInControl> {
+        return {
+            cameraControl: this.#cameraControl,
+            fullscreenControl: this.#fullscreenControl,
+            mapTypeControl: this.#mapTypeControl,
+            rotateControl: this.#rotateControl,
+            scaleControl: this.#scaleControl,
+            streetViewControl: this.#streetViewControl,
+            zoomControl: this.#zoomControl,
+        };
+    }
+
+    /**
+     * Pass any built-in control that was replaced while the map options were being made to the
+     * new Google map.
+     *
+     * A control set in that time was only stored, because there was no map to pass it to yet, and
+     * the map was created from the control that was there before. Setting enabled, or assigning
+     * options or a control object, always replaces the control object, so comparing the objects
+     * finds the change. Changing the same control object and assigning it back isn't found.
+     *
+     * @private
+     */
+    #applyChangedControls(): void {
+        Object.entries(this.#getBuiltInControls()).forEach(([key, control]) => {
+            if (this.#controlsInMapOptions[key] !== control) {
+                this.#updateControl(key, control);
+            }
+        });
+        this.#controlsInMapOptions = {};
     }
 
     /**
@@ -2665,6 +2717,9 @@ export class Map extends Evented {
                     const map = new google.maps.Map(element, mapOptions);
                     this.#map = map;
                     this.setEventGoogleObject(map);
+
+                    // Pass any control that was replaced while the map options were being made
+                    this.#applyChangedControls();
 
                     // Keep a pinch on the map from zooming the whole page on iOS
                     this.#setupPreventPageZoom();
