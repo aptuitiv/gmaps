@@ -452,16 +452,13 @@ export class MapTypeControl {
             loader()
                 .whenLoaded()
                 .then(() => {
-                resolve({
-                    mapTypeIds: this.#mapTypeIds,
-                    // Only passed when it has been set, so that Google's default is used otherwise
-                    ...(this.#position ? { position: convertControlPosition(this.#position) } : {}),
-                    // position: 21,
-                    // style: this.#style,
-                    // style: 2,
-                    style: convertMapTypeControlStyle(this.#style),
-                });
-            })
+                    resolve({
+                        mapTypeIds: this.#mapTypeIds,
+                        // Only passed when it has been set, so that Google's default is used otherwise
+                        ...(this.#position ? { position: convertControlPosition(this.#position) } : {}),
+                        style: convertMapTypeControlStyle(this.#style),
+                    });
+                })
                 .catch(reject);
         });
     }
