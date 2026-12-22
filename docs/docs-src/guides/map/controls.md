@@ -32,7 +32,7 @@ Only a control that you haven't enabled or disabled is left to `disableDefaultUI
 
 ## Camera control
 
-The Camera control combines zooming and panning into one control.
+The Camera control lets the user zoom and pan the map. It combines the zoom and pan buttons into one control.
 
 ![camera control](@site/static/img/camera-control.png)
 
@@ -57,10 +57,10 @@ const map = G.map('map', {
 Or you can do it with the `cameraControl` property. This can be set before or after the map has been displayed.
 
 ```js
-map.cameraControl = false.
+map.cameraControl = false;
 ```
 
-By default the Camera control is enabled, but you can explicity set it as enabled if you want. You can set this when the map object is first created.
+Google shows the Camera control by default, so you only need to enable it explicitly to override `disableDefaultUI` or to turn it back on. You can set this when the map object is first created.
 
 ```js
 const map = G.map('map', {
@@ -72,7 +72,7 @@ const map = G.map('map', {
 Or you can do it with the `cameraControl` property. You would typically do this if the Camera control was previously disabled. This can be set before or after the map has been displayed.
 
 ```js
-map.cameraControl = true.
+map.cameraControl = true;
 ```
 
 ### Configure the Camera control
@@ -101,14 +101,14 @@ map.cameraControl = G.cameraControl({
 You can also get the existing object and then update it.
 
 ```js
-const existingControl = map.cameraControl.
-existingControl.position = [G.ControlPosition.BLOCK_START_INLINE_CENTER];
-map.cameraControl = existingControl.
+const existingControl = map.cameraControl;
+existingControl.position = G.ControlPosition.BLOCK_START_INLINE_CENTER;
+map.cameraControl = existingControl;
 ```
 
 ## Fullscreen control
 
-The Fullscreen control lets the user display the map in fullscreen mode.
+The Fullscreen control lets the user open the map in fullscreen mode.
 
 ![fullscreen control](@site/static/img/fullscreen-control.png)
 
@@ -133,10 +133,10 @@ const map = G.map('map', {
 Or you can do it with the `fullscreenControl` property. This can be set before or after the map has been displayed.
 
 ```js
-map.fullscreenControl = false.
+map.fullscreenControl = false;
 ```
 
-By default the Fullscreen control is enabled, but you can explicity set it as enabled if you want. You can set this when the map object is first created.
+Google shows the Fullscreen control by default, except on iOS, which doesn't support fullscreen mode. You only need to enable it explicitly to override `disableDefaultUI` or to turn it back on. You can set this when the map object is first created.
 
 ```js
 const map = G.map('map', {
@@ -148,7 +148,7 @@ const map = G.map('map', {
 Or you can do it with the `fullscreenControl` property. You would typically do this if the Fullscreen control was previously disabled. This can be set before or after the map has been displayed.
 
 ```js
-map.fullscreenControl = true.
+map.fullscreenControl = true;
 ```
 
 ### Configure the Fullscreen control
@@ -177,14 +177,14 @@ map.fullscreenControl = G.fullscreenControl({
 You can also get the existing object and then update it.
 
 ```js
-const existingControl = map.fullscreenControl.
-existingControl.position = [G.ControlPosition.BLOCK_START_INLINE_CENTER];
-map.fullscreenControl = existingControl.
+const existingControl = map.fullscreenControl;
+existingControl.position = G.ControlPosition.BLOCK_START_INLINE_CENTER;
+map.fullscreenControl = existingControl;
 ```
 
 ## Map Type control
 
-The Map Type control lets the user change the map type.
+The Map Type control lets the user change the map type, such as roadmap, satellite, hybrid or terrain.
 
 ![map type control](@site/static/img/maptype-control.png)
 
@@ -209,10 +209,10 @@ const map = G.map('map', {
 Or you can do it with the `mapTypeControl` property. This can be set before or after the map has been displayed.
 
 ```js
-map.mapTypeControl = false.
+map.mapTypeControl = false;
 ```
 
-By default the MapType is enabled, but you can explicity set it as enabled if you want. You can set this when the map object is first created.
+Google shows the Map Type control by default, so you only need to enable it explicitly to override `disableDefaultUI` or to turn it back on. You can set this when the map object is first created.
 
 ```js
 const map = G.map('map', {
@@ -224,7 +224,7 @@ const map = G.map('map', {
 Or you can do it with the `mapTypeControl` property. You would typically do this if the Map Type control was previously disabled. This can be set before or after the map has been displayed.
 
 ```js
-map.mapTypeControl = true.
+map.mapTypeControl = true;
 ```
 
 ### Configure the Map Type control
@@ -257,14 +257,14 @@ map.mapTypeControl = G.mapTypeControl({
 If you aren't going to update all of the options for the Map Type control then it's best to first get the existing object and then update it.
 
 ```js
-const existingMapTypeControl = map.mapTypeControl.
-existingMapTypeControl.mapTypeIds = [G.MapTypeId.TERRAIN];
-map.mapTypeControl = existingMapTypeControl.
+const existingMapTypeControl = map.mapTypeControl;
+existingMapTypeControl.setMapTypeIds([G.MapTypeId.TERRAIN]);
+map.mapTypeControl = existingMapTypeControl;
 ```
 
 ## Rotate control
 
-The Rotate control lets the user change the viewing angle and orientation, letting a user tilt the perspective into a 3D view and spin the map's compass direction.
+The Rotate control lets the user tilt and rotate maps that have 3D imagery, so they can tilt the view into 3D and spin the map's compass direction.
 
 You can do the following with the Rotate control:
 
@@ -287,10 +287,10 @@ const map = G.map('map', {
 Or you can do it with the `rotateControl` property. This can be set before or after the map has been displayed.
 
 ```js
-map.rotateControl = false.
+map.rotateControl = false;
 ```
 
-By default the Rotate control is enabled, but you can explicity set it as enabled if you want. You can set this when the map object is first created.
+Google only shows the Rotate control on maps with 3D imagery at the current location and zoom level. Enabling it doesn't make it appear on a map without 3D imagery. You only need to enable it explicitly to override `disableDefaultUI` or to turn it back on. You can set this when the map object is first created.
 
 ```js
 const map = G.map('map', {
@@ -302,7 +302,7 @@ const map = G.map('map', {
 Or you can do it with the `rotateControl` property. You would typically do this if the Rotate control was previously disabled. This can be set before or after the map has been displayed.
 
 ```js
-map.rotateControl = true.
+map.rotateControl = true;
 ```
 
 ### Configure the Rotate control
@@ -331,14 +331,14 @@ map.rotateControl = G.rotateControl({
 You can also get the existing object and then update it.
 
 ```js
-const existingControl = map.rotateControl.
-existingControl.position = [G.ControlPosition.BLOCK_START_INLINE_CENTER];
-map.rotateControl = existingControl.
+const existingControl = map.rotateControl;
+existingControl.position = G.ControlPosition.BLOCK_START_INLINE_CENTER;
+map.rotateControl = existingControl;
 ```
 
 ## Scale control
 
-The Scale control lets the user display the scale for the map.
+The Scale control displays a scale for the map.
 
 ![scale control](@site/static/img/scale-control.png)
 
@@ -363,10 +363,10 @@ const map = G.map('map', {
 Or you can do it with the `scaleControl` property. This can be set before or after the map has been displayed.
 
 ```js
-map.scaleControl = true.
+map.scaleControl = true;
 ```
 
-By default the Scale control is disabled, but you can explicity set it as disabled if you want. You can set this when the map object is first created.
+Google hides the Scale control by default, but you can still disable it explicitly. You can set this when the map object is first created.
 
 ```js
 const map = G.map('map', {
@@ -378,7 +378,7 @@ const map = G.map('map', {
 Or you can do it with the `scaleControl` property. You would typically do this if the Scale control was previously enabled. This can be set before or after the map has been displayed.
 
 ```js
-map.scaleControl = false.
+map.scaleControl = false;
 ```
 
 ### Configure the Scale control
@@ -407,14 +407,14 @@ map.scaleControl = G.scaleControl({
 You can also get the existing object and then update it.
 
 ```js
-const existingControl = map.scaleControl.
+const existingControl = map.scaleControl;
 existingControl.enabled = false;
-map.scaleControl = existingControl.
+map.scaleControl = existingControl;
 ```
 
 ## Street View control
 
-The Street View control lets the user view the map in street view.
+The Street View control has a Pegman icon that the user can drag onto the map to open Street View.
 
 ![street control](@site/static/img/street-view-control.png)
 
@@ -439,10 +439,10 @@ const map = G.map('map', {
 Or you can do it with the `streetViewControl` property. This can be set before or after the map has been displayed.
 
 ```js
-map.streetViewControl = false.
+map.streetViewControl = false;
 ```
 
-By default the Street View control is enabled, but you can explicity set it as enabled if you want. You can set this when the map object is first created.
+Google shows the Street View control by default, so you only need to enable it explicitly to override `disableDefaultUI` or to turn it back on. You can set this when the map object is first created.
 
 ```js
 const map = G.map('map', {
@@ -454,7 +454,7 @@ const map = G.map('map', {
 Or you can do it with the `streetViewControl` property. You would typically do this if the Street View control was previously disabled. This can be set before or after the map has been displayed.
 
 ```js
-map.streetViewControl = true.
+map.streetViewControl = true;
 ```
 
 ### Configure the Street View control
@@ -485,9 +485,9 @@ map.streetViewControl = G.streetViewControl({
 You can also get the existing object and then update it.
 
 ```js
-const existingControl = map.streetViewControl.
+const existingControl = map.streetViewControl;
 existingControl.enabled = false;
-map.streetViewControl = existingControl.
+map.streetViewControl = existingControl;
 ```
 
 ## Zoom control
@@ -517,10 +517,10 @@ const map = G.map('map', {
 Or you can do it with the `zoomControl` property. This can be set before or after the map has been displayed.
 
 ```js
-map.zoomControl = false.
+map.zoomControl = false;
 ```
 
-By default the Zoom control is enabled, but you can explicity set it as enabled if you want. You can set this when the map object is first created.
+If you don't set it, Google decides whether to show the Zoom control. You can enable it explicitly to make sure it's shown, to override `disableDefaultUI`, or to turn it back on. You can set this when the map object is first created.
 
 ```js
 const map = G.map('map', {
@@ -532,7 +532,7 @@ const map = G.map('map', {
 Or you can do it with the `zoomControl` property. You would typically do this if the Zoom control was previously disabled. This can be set before or after the map has been displayed.
 
 ```js
-map.zoomControl = true.
+map.zoomControl = true;
 ```
 
 ### Configure the Zoom control
@@ -561,9 +561,9 @@ map.zoomControl = G.zoomControl({
 You can also get the existing object and then update it.
 
 ```js
-const existingControl = map.zoomControl.
-existingControl.position = [G.ControlPosition.BLOCK_START_INLINE_CENTER];
-map.zoomControl = existingControl.
+const existingControl = map.zoomControl;
+existingControl.position = G.ControlPosition.BLOCK_START_INLINE_CENTER;
+map.zoomControl = existingControl;
 ```
 
 ## Custom controls
