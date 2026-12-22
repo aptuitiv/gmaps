@@ -116,6 +116,8 @@ The `hybrid`, `roadmap`, `satellite`, and `terrain` properties give you an alter
 control.roadmap = false;
 ```
 
+The control must include at least one map type. Turning off the last one is ignored with a warning. To hide the control, disable it instead.
+
 ## Methods
 
 ### clone

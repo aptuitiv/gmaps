@@ -20,6 +20,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - `setPosition()` on the map controls now ignores an invalid position with a warning, like the `position` property does.
 - The Map Type control's `style` property and `setStyle()` now ignore an invalid style with a warning. They used to store it, so the `style` property returned a value that the map quietly replaced with the default style.
 - Turning a control on or off with a boolean no longer changes a control object that was given to other maps too.
+- Turning off every map type with the Map Type control's `hybrid`, `roadmap`, `satellite` and `terrain` properties sent Google an empty list of map types. Turning off the last one is now ignored with a warning, the same way `setMapTypeIds()` ignores an empty list.
 - A map no longer waits forever when one of its controls can't be converted for Google. The error now reaches `show()`/`load()` and the control setters log it instead of leaving an unhandled rejection.
 
 ## [0.32.2] - 2026-12-09

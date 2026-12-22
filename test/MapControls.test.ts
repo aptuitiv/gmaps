@@ -188,6 +188,36 @@ describe('MapTypeControl style', () => {
     });
 });
 
+describe('MapTypeControl keeps at least one map type', () => {
+    it('ignores turning off the last map type, with a warning', () => {
+        const warn = vi.spyOn(console, 'warn').mockImplementation(() => {});
+        const control = new MapTypeControl();
+        control.hybrid = false;
+        control.roadmap = false;
+        control.satellite = false;
+        control.terrain = false;
+        expect(control.terrain).toBe(true);
+        expect(control.hasMapType(MapTypeId.TERRAIN)).toBe(true);
+        expect(warn).toHaveBeenCalledTimes(1);
+        warn.mockRestore();
+    });
+
+    it('lets the last map type go once another one is turned on', () => {
+        const control = new MapTypeControl().setMapTypeIds([MapTypeId.TERRAIN]);
+        control.roadmap = true;
+        control.terrain = false;
+        expect(control.terrain).toBe(false);
+        expect(control.hasMapType(MapTypeId.TERRAIN)).toBe(false);
+        expect(control.hasMapType(MapTypeId.ROADMAP)).toBe(true);
+    });
+
+    it('ignores an empty list in setMapTypeIds() the same way', () => {
+        const control = new MapTypeControl().setMapTypeIds([MapTypeId.ROADMAP]);
+        control.setMapTypeIds([]);
+        expect(control.hasMapType(MapTypeId.ROADMAP)).toBe(true);
+    });
+});
+
 describe('clone() copies the settings that only some controls have', () => {
     it('MapTypeControl map types and style', () => {
         const control = new MapTypeControl({

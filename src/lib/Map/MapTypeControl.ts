@@ -200,9 +200,8 @@ export class MapTypeControl {
      * @param {boolean} value The enabled/disabled state
      */
     set hybrid(value: boolean) {
-        if (isBoolean(value)) {
+        if (isBoolean(value) && this.#setMapType(MapTypeId.HYBRID, value)) {
             this.#typeHybrid = value;
-            this.#setMapType(MapTypeId.HYBRID, value);
         }
     }
 
@@ -246,9 +245,8 @@ export class MapTypeControl {
      * @param {boolean} value The enabled/disabled state
      */
     set roadmap(value: boolean) {
-        if (isBoolean(value)) {
+        if (isBoolean(value) && this.#setMapType(MapTypeId.ROADMAP, value)) {
             this.#typeRoadmap = value;
-            this.#setMapType(MapTypeId.ROADMAP, value);
         }
     }
 
@@ -267,9 +265,8 @@ export class MapTypeControl {
      * @param {boolean} value The enabled/disabled state
      */
     set satellite(value: boolean) {
-        if (isBoolean(value)) {
+        if (isBoolean(value) && this.#setMapType(MapTypeId.SATELLITE, value)) {
             this.#typeSatellite = value;
-            this.#setMapType(MapTypeId.SATELLITE, value);
         }
     }
 
@@ -311,9 +308,8 @@ export class MapTypeControl {
      * @param {boolean} value The enabled/disabled state
      */
     set terrain(value: boolean) {
-        if (isBoolean(value)) {
+        if (isBoolean(value) && this.#setMapType(MapTypeId.TERRAIN, value)) {
             this.#typeTerrain = value;
-            this.#setMapType(MapTypeId.TERRAIN, value);
         }
     }
 
@@ -353,18 +349,32 @@ export class MapTypeControl {
      * This keeps the map type ids that are sent to Google in sync with the hybrid, roadmap, satellite,
      * and terrain properties.
      *
+     * The control must include at least one map type, like setMapTypeIds() requires. Removing the last
+     * one is ignored with a warning. To hide the control, disable it instead.
+     *
      * @private
      * @param {MapTypeIdValue} mapTypeId The map type id to add or remove
      * @param {boolean} enabled Whether to include the map type in the control
+     * @returns {boolean} Whether the change was made
      */
-    #setMapType(mapTypeId: MapTypeIdValue, enabled: boolean): void {
+    #setMapType(mapTypeId: MapTypeIdValue, enabled: boolean): boolean {
         if (enabled) {
             if (!this.#mapTypeIds.includes(mapTypeId)) {
                 this.#mapTypeIds.push(mapTypeId);
             }
-        } else {
-            this.#mapTypeIds = this.#mapTypeIds.filter((id) => id !== mapTypeId);
+            return true;
         }
+        const mapTypeIds = this.#mapTypeIds.filter((id) => id !== mapTypeId);
+        if (mapTypeIds.length === 0) {
+            // eslint-disable-next-line no-console
+            console.warn(
+                `The ${mapTypeId} map type can't be removed because the Map Type control must include at least one map type.`,
+                'Disable the control to hide it.'
+            );
+            return false;
+        }
+        this.#mapTypeIds = mapTypeIds;
+        return true;
     }
 
     /**
