@@ -42,6 +42,7 @@ import {
     READY_EVENT,
 } from './lib/constants';
 import { button, Button } from './lib/Button';
+import { cameraControl, CameraControl } from './lib/Map/CameraControl';
 import { control, Control } from './lib/Control';
 import { DataFeature } from './lib/DataFeature';
 import { dataLayer, DataLayer } from './lib/DataLayer';
@@ -104,6 +105,8 @@ type GlobalObj = {
     AutocompleteSearchBox: typeof AutocompleteSearchBox;
     button: typeof button;
     Button: typeof Button;
+    cameraControl: typeof cameraControl;
+    CameraControl: typeof CameraControl;
     control: typeof control;
     Control: typeof Control;
     dataLayer: typeof dataLayer;
@@ -199,6 +202,8 @@ const G: GlobalObj = {
     SymbolPath,
     autocompleteSearchBox,
     AutocompleteSearchBox,
+    cameraControl,
+    CameraControl,
     dataLayer,
     DataLayer,
     DataFeature,

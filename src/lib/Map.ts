@@ -23,6 +23,7 @@ import {
     MapTypeId,
     MapTypeIdValue,
 } from './constants';
+import { cameraControl, CameraControl, CameraControlValue } from './Map/CameraControl';
 import { DataFeature } from './DataFeature';
 import { DataLayer, LoadOptions } from './DataLayer';
 import { loader } from './Loader';
@@ -43,15 +44,15 @@ import {
 import { LatLng, latLng, LatLngValue } from './LatLng';
 import { Evented, EventCallback, EventConfig, EventListenerOptions } from './Evented';
 import { missingFeatureMessage } from './missingFeature';
-import { fullscreenControl, FullscreenControl } from './Map/FullscreenControl';
+import { fullscreenControl, FullscreenControl, FullscreenControlValue } from './Map/FullscreenControl';
 import { mapRestriction, MapRestriction, MapRestrictionValue } from './Map/MapRestriction';
-import { mapTypeControl, MapTypeControl } from './Map/MapTypeControl';
+import { mapTypeControl, MapTypeControl, MapTypeControlValue } from './Map/MapTypeControl';
 import { mapStyle, MapStyle } from './Map/MapStyle';
 import { GMMapOptions, LocationOnSuccess, LocateOptions, LocationPosition, MapOptions } from './Map/types';
-import { rotateControl, RotateControl } from './Map/RotateControl';
-import { scaleControl, ScaleControl } from './Map/ScaleControl';
-import { streetViewControl, StreetViewControl } from './Map/StreetViewControl';
-import { zoomControl, ZoomControl } from './Map/ZoomControl';
+import { rotateControl, RotateControl, RotateControlValue } from './Map/RotateControl';
+import { scaleControl, ScaleControl, ScaleControlValue } from './Map/ScaleControl';
+import { streetViewControl, StreetViewControl, StreetViewControlValue } from './Map/StreetViewControl';
+import { zoomControl, ZoomControl, ZoomControlValue } from './Map/ZoomControl';
 import type { AttachPopupValue, Popup } from './Popup';
 import type { AttachTooltipValue, Tooltip, TooltipConfig } from './Tooltip';
 import type { InfoWindow, InfoWindowValue } from './InfoWindow';
@@ -97,6 +98,29 @@ type MapEvent = GMEvent | InternalEvent;
 type CustomControl = {
     position: ControlPositionValue;
     element: HTMLElement;
+};
+
+// What the map needs from the built-in control objects, like CameraControl and ZoomControl
+type BuiltInControl = {
+    enabled: boolean;
+    isEnabledSet(): boolean;
+    toGoogle(): Promise<object>;
+};
+
+/**
+ * Get a copy of a built-in control with its enabled state changed.
+ *
+ * A copy is changed rather than the control itself, because the same control object could have
+ * been given to more than one map. Turning it off for one map shouldn't change it for the others.
+ *
+ * @param {BuiltInControl} control The control object
+ * @param {boolean} enabled Whether the control is enabled
+ * @returns {BuiltInControl}
+ */
+const withEnabled = <T extends BuiltInControl & { clone(): T }>(control: T, enabled: boolean): T => {
+    const copy = control.clone();
+    copy.enabled = enabled;
+    return copy;
 };
 
 // The feature types that are hidden by the shortcut options, like hideBusinesses.
@@ -171,6 +195,27 @@ export class Map extends Evented {
      * @type {LatLngBounds|undefined}
      */
     #bounds: LatLngBounds | undefined;
+
+    /**
+     * Holds the camera control object
+     *
+     * @private
+     * @type {CameraControl}
+     */
+    #cameraControl: CameraControl;
+
+    /**
+     * Holds the built-in control objects that the map options were made from, keyed by the
+     * Google map option for each control, like 'zoomControl'.
+     *
+     * The options are made while waiting on each control in turn, so a control could be replaced
+     * before the Google map is created. The setters can't pass it to the map yet, so this is
+     * compared with the current controls once the map exists. See #applyChangedControls().
+     *
+     * @private
+     * @type {Record<string, BuiltInControl>}
+     */
+    #controlsInMapOptions: Record<string, BuiltInControl> = {};
 
     /**
      * Holds the custom controls that need to be added to the map
@@ -450,6 +495,7 @@ export class Map extends Evented {
         super('map', 'Map');
 
         // Set some default values
+        this.#cameraControl = cameraControl();
         this.#fullscreenControl = fullscreenControl();
         this.#mapTypeControl = mapTypeControl();
         this.#rotateControl = rotateControl();
@@ -486,6 +532,34 @@ export class Map extends Evented {
                 console.error('A map init hook threw an error. The map was still created.', error);
             }
         });
+    }
+
+    /**
+     * Get the camera control object
+     *
+     * @returns {CameraControl}
+     */
+    get cameraControl(): CameraControl {
+        return this.#cameraControl;
+    }
+
+    /**
+     * Set the camera control object, the options to make one, or whether to display the
+     * camera control.
+     *
+     * A boolean turns the current control on or off. A CameraControl object or a set of options
+     * replaces the control.
+     *
+     * @param {CameraControlValue} value The camera control option
+     */
+    set cameraControl(value: CameraControlValue) {
+        if (isBoolean(value)) {
+            this.#cameraControl = withEnabled(this.#cameraControl, value);
+        } else if (value instanceof CameraControl || isObject(value)) {
+            // A CameraControl object, or the options to make one
+            this.#cameraControl = cameraControl(value);
+        }
+        this.#updateControl('cameraControl', this.#cameraControl);
     }
 
     /**
@@ -577,26 +651,22 @@ export class Map extends Evented {
     }
 
     /**
-     * Set the fullscreen control object, or whether to display the fullscreen control
+     * Set the fullscreen control object, the options to make one, or whether to display the
+     * fullscreen control.
      *
-     * @param {boolean|FullscreenControl} value The fullscreen control option
+     * A boolean turns the current control on or off. A FullscreenControl object or a set of options
+     * replaces the control.
+     *
+     * @param {FullscreenControlValue} value The fullscreen control option
      */
-    set fullscreenControl(value: boolean | FullscreenControl) {
+    set fullscreenControl(value: FullscreenControlValue) {
         if (isBoolean(value)) {
-            this.#fullscreenControl.enabled = value;
-        } else if (value instanceof FullscreenControl) {
-            this.#fullscreenControl = value;
+            this.#fullscreenControl = withEnabled(this.#fullscreenControl, value);
+        } else if (value instanceof FullscreenControl || isObject(value)) {
+            // A FullscreenControl object, or the options to make one
+            this.#fullscreenControl = fullscreenControl(value);
         }
-
-        const map = this.#map;
-        if (map) {
-            this.#fullscreenControl.toGoogle().then((fullscreenControlOptions) => {
-                map.setOptions({
-                    fullscreenControl: this.#fullscreenControl.enabled,
-                    fullscreenControlOptions,
-                });
-            });
-        }
+        this.#updateControl('fullscreenControl', this.#fullscreenControl);
     }
 
     /**
@@ -722,26 +792,22 @@ export class Map extends Evented {
     }
 
     /**
-     * Set the map type control object, or whether to display the map type control
+     * Set the map type control object, the options to make one, or whether to display the
+     * map type control.
      *
-     * @param {boolean|MapTypeControl} value The map type control option
+     * A boolean turns the current control on or off. A MapTypeControl object or a set of options
+     * replaces the control.
+     *
+     * @param {MapTypeControlValue} value The map type control option
      */
-    set mapTypeControl(value: boolean | MapTypeControl) {
+    set mapTypeControl(value: MapTypeControlValue) {
         if (isBoolean(value)) {
-            this.#mapTypeControl.enabled = value;
-        } else if (value instanceof MapTypeControl) {
-            this.#mapTypeControl = value;
+            this.#mapTypeControl = withEnabled(this.#mapTypeControl, value);
+        } else if (value instanceof MapTypeControl || isObject(value)) {
+            // A MapTypeControl object, or the options to make one
+            this.#mapTypeControl = mapTypeControl(value);
         }
-
-        const map = this.#map;
-        if (map) {
-            this.#mapTypeControl.toGoogle().then((mapTypeControlOptions) => {
-                map.setOptions({
-                    mapTypeControl: this.#mapTypeControl.enabled,
-                    mapTypeControlOptions,
-                });
-            });
-        }
+        this.#updateControl('mapTypeControl', this.#mapTypeControl);
     }
 
     /**
@@ -918,26 +984,22 @@ export class Map extends Evented {
     }
 
     /**
-     * Set the rotate control object, or whether to display the rotate control
+     * Set the rotate control object, the options to make one, or whether to display the
+     * rotate control.
      *
-     * @param {boolean|RotateControl} value The rotate control option
+     * A boolean turns the current control on or off. A RotateControl object or a set of options
+     * replaces the control.
+     *
+     * @param {RotateControlValue} value The rotate control option
      */
-    set rotateControl(value: boolean | RotateControl) {
+    set rotateControl(value: RotateControlValue) {
         if (isBoolean(value)) {
-            this.#rotateControl.enabled = value;
-        } else if (value instanceof RotateControl) {
-            this.#rotateControl = value;
+            this.#rotateControl = withEnabled(this.#rotateControl, value);
+        } else if (value instanceof RotateControl || isObject(value)) {
+            // A RotateControl object, or the options to make one
+            this.#rotateControl = rotateControl(value);
         }
-
-        const map = this.#map;
-        if (map) {
-            this.#rotateControl.toGoogle().then((rotateControlOptions) => {
-                map.setOptions({
-                    rotateControl: this.#rotateControl.enabled,
-                    rotateControlOptions,
-                });
-            });
-        }
+        this.#updateControl('rotateControl', this.#rotateControl);
     }
 
     /**
@@ -950,26 +1012,22 @@ export class Map extends Evented {
     }
 
     /**
-     * Set the scale control object, or whether to display the scale control
+     * Set the scale control object, the options to make one, or whether to display the
+     * scale control.
      *
-     * @param {boolean|ScaleControl} value The scale control option
+     * A boolean turns the current control on or off. A ScaleControl object or a set of options
+     * replaces the control.
+     *
+     * @param {ScaleControlValue} value The scale control option
      */
-    set scaleControl(value: boolean | ScaleControl) {
+    set scaleControl(value: ScaleControlValue) {
         if (isBoolean(value)) {
-            this.#scaleControl.enabled = value;
-        } else if (value instanceof ScaleControl) {
-            this.#scaleControl = value;
+            this.#scaleControl = withEnabled(this.#scaleControl, value);
+        } else if (value instanceof ScaleControl || isObject(value)) {
+            // A ScaleControl object, or the options to make one
+            this.#scaleControl = scaleControl(value);
         }
-
-        const map = this.#map;
-        if (map) {
-            this.#scaleControl.toGoogle().then((scaleControlOptions) => {
-                map.setOptions({
-                    scaleControl: this.#scaleControl.enabled,
-                    scaleControlOptions,
-                });
-            });
-        }
+        this.#updateControl('scaleControl', this.#scaleControl);
     }
 
     /**
@@ -982,26 +1040,22 @@ export class Map extends Evented {
     }
 
     /**
-     * Set the street view control object, or whether to display the scale control
+     * Set the street view control object, the options to make one, or whether to display the
+     * street view control.
      *
-     * @param {boolean|StreetViewControl} value The scale control option
+     * A boolean turns the current control on or off. A StreetViewControl object or a set of options
+     * replaces the control.
+     *
+     * @param {StreetViewControlValue} value The street view control option
      */
-    set streetViewControl(value: boolean | StreetViewControl) {
+    set streetViewControl(value: StreetViewControlValue) {
         if (isBoolean(value)) {
-            this.#streetViewControl.enabled = value;
-        } else if (value instanceof StreetViewControl) {
-            this.#streetViewControl = value;
+            this.#streetViewControl = withEnabled(this.#streetViewControl, value);
+        } else if (value instanceof StreetViewControl || isObject(value)) {
+            // A StreetViewControl object, or the options to make one
+            this.#streetViewControl = streetViewControl(value);
         }
-
-        const map = this.#map;
-        if (map) {
-            this.#streetViewControl.toGoogle().then((streetViewControlOptions) => {
-                map.setOptions({
-                    streetViewControl: this.#streetViewControl.enabled,
-                    streetViewControlOptions,
-                });
-            });
-        }
+        this.#updateControl('streetViewControl', this.#streetViewControl);
     }
 
     /**
@@ -1044,26 +1098,22 @@ export class Map extends Evented {
     }
 
     /**
-     * Set the zoom control object, or whether to display the zoom control
+     * Set the zoom control object, the options to make one, or whether to display the
+     * zoom control.
      *
-     * @param {boolean|ZoomControl} value The zoom control option
+     * A boolean turns the current control on or off. A ZoomControl object or a set of options
+     * replaces the control.
+     *
+     * @param {ZoomControlValue} value The zoom control option
      */
-    set zoomControl(value: boolean | ZoomControl) {
+    set zoomControl(value: ZoomControlValue) {
         if (isBoolean(value)) {
-            this.#zoomControl.enabled = value;
-        } else if (value instanceof ZoomControl) {
-            this.#zoomControl = value;
+            this.#zoomControl = withEnabled(this.#zoomControl, value);
+        } else if (value instanceof ZoomControl || isObject(value)) {
+            // A ZoomControl object, or the options to make one
+            this.#zoomControl = zoomControl(value);
         }
-
-        const map = this.#map;
-        if (map) {
-            this.#zoomControl.toGoogle().then((zoomControlOptions) => {
-                map.setOptions({
-                    zoomControl: this.#zoomControl.enabled,
-                    zoomControlOptions,
-                });
-            });
-        }
+        this.#updateControl('zoomControl', this.#zoomControl);
     }
 
     /**
@@ -1359,7 +1409,7 @@ export class Map extends Evented {
      * @returns {google.maps.MapOptions}
      */
     #getMapOptions(): Promise<google.maps.MapOptions> {
-        return new Promise((resolve) => {
+        return new Promise((resolve, reject) => {
             const mapOptions: google.maps.MapOptions = {};
             // Boolean options that can be set on the map without any modification
             const booleanOptions = [
@@ -1420,44 +1470,106 @@ export class Map extends Evented {
             mapOptions.center = this.#options.center.toGoogle();
 
             // Get async map options
+            // Add a built-in control. Its enabled state is only passed when it has been set.
+            // Otherwise Google decides whether to show the control, which is what lets the
+            // disableDefaultUI option hide it. An explicit true would override disableDefaultUI.
+            const addControl = async (key: string, control: BuiltInControl) => {
+                this.#controlsInMapOptions[key] = control;
+                googleOptions[`${key}Options`] = await control.toGoogle();
+                if (control.isEnabledSet()) {
+                    googleOptions[key] = control.enabled;
+                }
+            };
+
             (async () => {
-                // Full screen control
-                mapOptions.fullscreenControl = this.#fullscreenControl.enabled;
-                const fullscreenControlOptions = await this.#fullscreenControl.toGoogle();
-                mapOptions.fullscreenControlOptions = fullscreenControlOptions;
-                // Map type control
-                mapOptions.mapTypeControl = this.#mapTypeControl.enabled;
-                const mapTypeControlOptions = await this.#mapTypeControl.toGoogle();
-                mapOptions.mapTypeControlOptions = mapTypeControlOptions;
+                await addControl('cameraControl', this.#cameraControl);
+                await addControl('fullscreenControl', this.#fullscreenControl);
+                await addControl('mapTypeControl', this.#mapTypeControl);
                 // Restrictions
                 if (this.#restriction && this.#restriction.isValid() && this.#restriction.isEnabled()) {
                     const restriction = await this.#restriction.toGoogle();
                     mapOptions.restriction = restriction;
                 }
-                // Rotate control
-                mapOptions.rotateControl = this.#rotateControl.enabled;
-                const rotateControlOptions = await this.#rotateControl.toGoogle();
-                mapOptions.rotateControlOptions = rotateControlOptions;
-                // Scale control
-                mapOptions.scaleControl = this.#scaleControl.enabled;
-                const scaleControlOptions = await this.#scaleControl.toGoogle();
-                mapOptions.scaleControlOptions = scaleControlOptions;
-                // Street view control
-                mapOptions.streetViewControl = this.#streetViewControl.enabled;
-                const streetViewControlOptions = await this.#streetViewControl.toGoogle();
-                mapOptions.streetViewControlOptions = streetViewControlOptions;
-                // Zoom control
-                mapOptions.zoomControl = this.#zoomControl.enabled;
-                const zoomControlOptions = await this.#zoomControl.toGoogle();
-                mapOptions.zoomControlOptions = zoomControlOptions;
+                await addControl('rotateControl', this.#rotateControl);
+                await addControl('scaleControl', this.#scaleControl);
+                await addControl('streetViewControl', this.#streetViewControl);
+                await addControl('zoomControl', this.#zoomControl);
                 // Map styles, including the styles for the shortcut options to hide features
                 const styles = this.#getGoogleStyles();
                 if (styles.length > 0) {
                     mapOptions.styles = styles;
                 }
                 resolve(mapOptions);
-            })();
+            })().catch(reject);
         });
+    }
+
+    /**
+     * Get the current built-in control objects, keyed by the Google map option for each control
+     *
+     * @private
+     * @returns {Record<string, BuiltInControl>}
+     */
+    #getBuiltInControls(): Record<string, BuiltInControl> {
+        return {
+            cameraControl: this.#cameraControl,
+            fullscreenControl: this.#fullscreenControl,
+            mapTypeControl: this.#mapTypeControl,
+            rotateControl: this.#rotateControl,
+            scaleControl: this.#scaleControl,
+            streetViewControl: this.#streetViewControl,
+            zoomControl: this.#zoomControl,
+        };
+    }
+
+    /**
+     * Pass any built-in control that was replaced while the map options were being made to the
+     * new Google map.
+     *
+     * A control set in that time was only stored, because there was no map to pass it to yet, and
+     * the map was created from the control that was there before. Setting enabled, or assigning
+     * options or a control object, always replaces the control object, so comparing the objects
+     * finds the change. Changing the same control object and assigning it back isn't found.
+     *
+     * @private
+     */
+    #applyChangedControls(): void {
+        Object.entries(this.#getBuiltInControls()).forEach(([key, control]) => {
+            if (this.#controlsInMapOptions[key] !== control) {
+                this.#updateControl(key, control);
+            }
+        });
+        this.#controlsInMapOptions = {};
+    }
+
+    /**
+     * Pass the settings for a built-in control to the Google map, if the map has been set up.
+     *
+     * Before then there's nothing to do. The settings are passed when the map is created.
+     *
+     * @private
+     * @param {string} key The Google map option for the control, like 'zoomControl'
+     * @param {BuiltInControl} control The control object
+     */
+    #updateControl(key: string, control: BuiltInControl): void {
+        const map = this.#map;
+        if (map) {
+            control
+                .toGoogle()
+                .then((controlOptions) => {
+                    const options: Record<string, unknown> = { [`${key}Options`]: controlOptions };
+                    // Only passed when it has been set. See addControl() in #getMapOptions().
+                    if (control.isEnabledSet()) {
+                        options[key] = control.enabled;
+                    }
+                    map.setOptions(options as google.maps.MapOptions);
+                })
+                .catch((error) => {
+                    // The setters return nothing, so there's no promise for the caller to catch.
+                    // eslint-disable-next-line no-console
+                    console.error(`The ${key} could not be updated on the map.`, error);
+                });
+        }
     }
 
     /**
@@ -1513,9 +1625,11 @@ export class Map extends Evented {
             const googleBounds = this.#map?.getBounds();
             if (googleBounds) {
                 const bounds = new LatLngBounds();
-                bounds.union(googleBounds).then(() => {
-                    resolve(bounds);
-                })
+                bounds
+                    .union(googleBounds)
+                    .then(() => {
+                        resolve(bounds);
+                    })
                     .catch(reject);
             } else {
                 // The map isn't set up yet, or it doesn't have bounds yet
@@ -2225,17 +2339,30 @@ export class Map extends Evented {
                     this.longitude = options.longitude;
                 }
             }
+
             if (center.isValid()) {
                 this.#options.center = center;
             }
             if (isBoolean(options.disableDefaultUI)) {
                 this.disableDefaultUI = options.disableDefaultUI;
             }
+            if (isDefined(options.cameraControl)) {
+                if (isBoolean(options.cameraControl)) {
+                    this.#cameraControl = withEnabled(this.#cameraControl, options.cameraControl);
+                } else if (options.cameraControl instanceof CameraControl || isObject(options.cameraControl)) {
+                    // A CameraControl object, or the options to make one
+                    this.#cameraControl = cameraControl(options.cameraControl);
+                }
+            }
             if (typeof options.fullscreenControl !== 'undefined') {
                 if (isBoolean(options.fullscreenControl)) {
-                    this.#fullscreenControl.enabled = options.fullscreenControl;
-                } else if (options.fullscreenControl instanceof FullscreenControl) {
-                    this.#fullscreenControl = options.fullscreenControl;
+                    this.#fullscreenControl = withEnabled(this.#fullscreenControl, options.fullscreenControl);
+                } else if (
+                    options.fullscreenControl instanceof FullscreenControl ||
+                    isObject(options.fullscreenControl)
+                ) {
+                    // A FullscreenControl object, or the options to make one
+                    this.#fullscreenControl = fullscreenControl(options.fullscreenControl);
                 }
             }
             if (isStringWithValue(options.mapId)) {
@@ -2244,9 +2371,10 @@ export class Map extends Evented {
             }
             if (typeof options.mapTypeControl !== 'undefined') {
                 if (isBoolean(options.mapTypeControl)) {
-                    this.#mapTypeControl.enabled = options.mapTypeControl;
-                } else if (options.mapTypeControl instanceof MapTypeControl) {
-                    this.#mapTypeControl = options.mapTypeControl;
+                    this.#mapTypeControl = withEnabled(this.#mapTypeControl, options.mapTypeControl);
+                } else if (options.mapTypeControl instanceof MapTypeControl || isObject(options.mapTypeControl)) {
+                    // A MapTypeControl object, or the options to make one
+                    this.#mapTypeControl = mapTypeControl(options.mapTypeControl);
                 }
             }
             if (options.mapTypeId) {
@@ -2275,33 +2403,40 @@ export class Map extends Evented {
 
             if (isDefined(options.rotateControl)) {
                 if (isBoolean(options.rotateControl)) {
-                    this.#rotateControl.enabled = options.rotateControl;
-                } else if (options.rotateControl instanceof RotateControl) {
-                    this.#rotateControl = options.rotateControl;
+                    this.#rotateControl = withEnabled(this.#rotateControl, options.rotateControl);
+                } else if (options.rotateControl instanceof RotateControl || isObject(options.rotateControl)) {
+                    // A RotateControl object, or the options to make one
+                    this.#rotateControl = rotateControl(options.rotateControl);
                 }
             }
 
             if (isDefined(options.scaleControl)) {
                 if (isBoolean(options.scaleControl)) {
-                    this.#scaleControl.enabled = options.scaleControl;
-                } else if (options.scaleControl instanceof ScaleControl) {
-                    this.#scaleControl = options.scaleControl;
+                    this.#scaleControl = withEnabled(this.#scaleControl, options.scaleControl);
+                } else if (options.scaleControl instanceof ScaleControl || isObject(options.scaleControl)) {
+                    // A ScaleControl object, or the options to make one
+                    this.#scaleControl = scaleControl(options.scaleControl);
                 }
             }
 
             if (isDefined(options.streetViewControl)) {
                 if (isBoolean(options.streetViewControl)) {
-                    this.#streetViewControl.enabled = options.streetViewControl;
-                } else if (options.streetViewControl instanceof StreetViewControl) {
-                    this.#streetViewControl = options.streetViewControl;
+                    this.#streetViewControl = withEnabled(this.#streetViewControl, options.streetViewControl);
+                } else if (
+                    options.streetViewControl instanceof StreetViewControl ||
+                    isObject(options.streetViewControl)
+                ) {
+                    // A StreetViewControl object, or the options to make one
+                    this.#streetViewControl = streetViewControl(options.streetViewControl);
                 }
             }
 
             if (isDefined(options.zoomControl)) {
                 if (isBoolean(options.zoomControl)) {
-                    this.#zoomControl.enabled = options.zoomControl;
-                } else if (options.zoomControl instanceof ZoomControl) {
-                    this.#zoomControl = options.zoomControl;
+                    this.#zoomControl = withEnabled(this.#zoomControl, options.zoomControl);
+                } else if (options.zoomControl instanceof ZoomControl || isObject(options.zoomControl)) {
+                    // A ZoomControl object, or the options to make one
+                    this.#zoomControl = zoomControl(options.zoomControl);
                 }
             }
 
@@ -2363,9 +2498,16 @@ export class Map extends Evented {
 
             const map = this.#map;
             if (map) {
-                this.#getMapOptions().then((mapOptions) => {
-                    map.setOptions(mapOptions);
-                });
+                this.#getMapOptions()
+                    .then((mapOptions) => {
+                        map.setOptions(mapOptions);
+                    })
+                    .catch((error) => {
+                        // setOptions() returns the map rather than a promise, so there's nothing
+                        // for the caller to catch.
+                        // eslint-disable-next-line no-console
+                        console.error('The map options could not be updated.', error);
+                    });
             }
         }
         return this;
@@ -2576,6 +2718,9 @@ export class Map extends Evented {
                     this.#map = map;
                     this.setEventGoogleObject(map);
 
+                    // Pass any control that was replaced while the map options were being made
+                    this.#applyChangedControls();
+
                     // Keep a pinch on the map from zooming the whole page on iOS
                     this.#setupPreventPageZoom();
 
@@ -2585,9 +2730,9 @@ export class Map extends Evented {
                             map.controls[convertControlPosition(control.position)].push(control.element);
                         });
                     }
-                        this.#customControls = [];
+                    this.#customControls = [];
 
-                        resolve();
+                    resolve();
                 })
                 .catch(reject);
         });

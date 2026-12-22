@@ -7,6 +7,23 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## Unreleased
 
+### Added
+
+- Added Camera Control configuration support for the map.
+- Added `isEnabledSet()` and `clone()` to the built-in map controls.
+- The map's control options and properties, like `zoomControl`, now take a plain options object as well as a boolean or a control object. For example, `map.zoomControl = { position: G.ControlPosition.LEFT_TOP }`. A plain object used to be ignored without a warning.
+
+### Fixed
+
+- `disableDefaultUI` now hides the built-in map controls. The map used to always pass each control's enabled state to Google, and an explicit value overrides `disableDefaultUI`. Now it only passes it for a control that was enabled or disabled explicitly, and leaves the rest to Google's defaults.
+- The Camera and Rotate controls showed in the wrong place by default. Their default positions didn't match Google's, and the map always passed a position to Google. A control's position is now only passed when it has been set, so Google places the control otherwise. The `position` property returns Google's default when it hasn't been set.
+- `setPosition()` on the map controls now ignores an invalid position with a warning, like the `position` property does.
+- The Map Type control's `style` property and `setStyle()` now ignore an invalid style with a warning. They used to store it, so the `style` property returned a value that the map quietly replaced with the default style.
+- Turning a control on or off with a boolean no longer changes a control object that was given to other maps too.
+- Turning off every map type with the Map Type control's `hybrid`, `roadmap`, `satellite` and `terrain` properties sent Google an empty list of map types. Turning off the last one is now ignored with a warning, the same way `setMapTypeIds()` ignores an empty list.
+- A built-in control that was set while the map was being created is now passed to the map. It used to be stored but never applied, so the map showed the control's earlier settings.
+- A map no longer waits forever when one of its controls can't be converted for Google. The error now reaches `show()`/`load()` and the control setters log it instead of leaving an unhandled rejection.
+
 ## [0.32.2] - 2026-12-09
 
 - No changes - fixed improper git merge where the changes from the last release weren't included.

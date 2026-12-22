@@ -101,6 +101,7 @@ MapOptions is an object containing the configuration options for the Map object.
 |--------|------|---------|-------------|
 | apiKey | string |  | The Google Maps API key. Only pass this if you're not using [G.loader](/api-reference/loader). |
 | backgroundColor | string | | The background color of the map. This can be any valid CSS color value. The color will be visible when the tiiles have not yet loaded as the user pans. This option can only be set when the map is initialized. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.backgroundColor) |
+| cameraControl | boolean \| [CameraControl](/api-reference/map-controls/camera-control) \| [CameraControlOptions](/api-reference/map-controls/camera-control#camera-control-options) | true | Whether to display the [Camera control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the CameraControl object or CameraControlOptions to configure the Camera control. |
 | center | [LatLngValue](/api-reference/utilities/latlng#latlngvalue-type) | [0, 0] | The center point for the map. |
 | clickableIcons | boolean | true | Whether the map icons are clickable or not. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.clickableIcons) |
 | colorScheme | string | | The initial Map color scheme. This option can only be set when the map is initialized. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.colorScheme) |
@@ -108,7 +109,7 @@ MapOptions is an object containing the configuration options for the Map object.
 | disableDefaultUI | boolean | false | Whether to disable the default UI. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.disableDefaultUI) |
 | draggableCursor | string |  | The name or url of the cursor to display when mousing over a draggable map. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.draggableCursor) |
 | draggingCursor | string |  | The name or url of the cursor to display when the map is being dragged. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.draggingCursor) |
-| fullscreenControl | boolean \| [FullscreenControl](/api-reference/map-controls/fullscreen-control) | true | Whether to display the [Fullscreen control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the FullscreenControl object to configure the Fullscreen control. |
+| fullscreenControl | boolean \| [FullscreenControl](/api-reference/map-controls/fullscreen-control) \| [FullscreenControlOptions](/api-reference/map-controls/fullscreen-control#fullscreen-control-options) | true | Whether to display the [Fullscreen control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the FullscreenControl object or FullscreenControlOptions to configure the Fullscreen control. |
 | gestureHandling | string | | This controls how the API handles gestures on the map. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.gestureHandling) |
 | heading | number | | Sets the heading for aerial imagery in degrees measured clockwise from cardinal direction North. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.heading) |
 | headingInteractionEnabled | boolean | false | Whether the map should allow user control of the camera heading (rotation). [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.headingInteractionEnabled) |
@@ -123,7 +124,7 @@ MapOptions is an object containing the configuration options for the Map object.
 | lng    | number \| string | | The longitude for the map center point. This is an alternate option to `center` and `longitude`. If you set this then you must also set `lat` or `latitude`. |
 | longitude | number \| string | | The longitude for the map center point. This is an alternate option to `center` and `lng`. If you set this then you must also set `lat` or `latitude`. |
 | mapId | string | | The [Google Maps map id](https://developers.google.com/maps/documentation/get-map-id). |
-| mapTypeControl | boolean \| [MapTypeControl](/api-reference/map-controls/map-type-control) | true | Whether to display the [Map Type control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the MapTypeControl object to configure the Map Type control. |
+| mapTypeControl | boolean \| [MapTypeControl](/api-reference/map-controls/map-type-control) \| [MapTypeControlOptions](/api-reference/map-controls/map-type-control#map-type-control-options) | true | Whether to display the [Map Type control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the MapTypeControl object or MapTypeControlOptions to configure the Map Type control. |
 | mapTypeId | string \| [MapTypeId](/api-reference/constants#maptypeid) | MapTypeId.ROADMAP | The map type id to use for the map. |
 | maxFitBoundsZoom | number \| null | | The maximum zoom level to use when fitting the map to a set of bounds. |
 | maxZoom | number \| null | | The maximum zoom level for the map. |
@@ -133,17 +134,17 @@ MapOptions is an object containing the configuration options for the Map object.
 | preventPageZoom | boolean | true | Whether to keep a pinch on the map from zooming the whole page on iOS. The map still zooms because the Google Maps API handles the pinch itself. Only the map element is covered so that the rest of the page can still be zoomed. Other browsers are not affected. See [preventPageZoom](#preventpagezoom). |
 | renderingType | [G.RenderingType](/api-reference/constants#renderingtype) | G.RenderingType.RASTER | The rendering type for the map. This sets if it should be a raster or vector map. |
 | restriction | [MapRestrictionValue](/api-reference/map-configuration/map-restriction#maprestriction-value-type) | | The boundry to restrict the map to. When set the user can only pan and zoom within this latitude/longitude bounds. |
-| rotateControl | boolean \| [RotateControl](/api-reference/map-controls/rotate-control) | true | Whether to display the [Rotate control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the RotateControl object to configure the Rotate control. |
-| scaleControl | boolean \| [ScaleControl](/api-reference/map-controls/scale-control) | true | Whether to display the [Scale control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the ScaleControl object to configure the Scale control. |
+| rotateControl | boolean \| [RotateControl](/api-reference/map-controls/rotate-control) \| [RotateControlOptions](/api-reference/map-controls/rotate-control#rotate-control-options) | true | Whether to display the [Rotate control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the RotateControl object or RotateControlOptions to configure the Rotate control. |
+| scaleControl | boolean \| [ScaleControl](/api-reference/map-controls/scale-control) \| [ScaleControlOptions](/api-reference/map-controls/scale-control#scale-control-options) | false | Whether to display the [Scale control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the ScaleControl object or ScaleControlOptions to configure the Scale control. |
 | scrollwheel | boolean | true | Whether to enable or disable zooming with the mouse scroll wheel. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.scrollwheel) |
 | streetView | [StreetViewPanorama](https://developers.google.com/maps/documentation/javascript/reference/street-view#StreetViewPanorama) | | A StreetViewPanorama to display when the Street View pegman is dropped on the map. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.streetView) |
-| streetViewControl | boolean \| [StreetViewControl](/api-reference/map-controls/street-view-control) | true | Whether to display the [Street View control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the StreetViewControl object to configure the Street View control. |
+| streetViewControl | boolean \| [StreetViewControl](/api-reference/map-controls/street-view-control) \| [StreetViewControlOptions](/api-reference/map-controls/street-view-control#street-view-control-options) | true | Whether to display the [Street View control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the StreetViewControl object or StreetViewControlOptions to configure the Street View control. |
 | styles | [MapStyle](/api-reference/map-configuration/map-style) \| [MapStyleValue](/api-reference/map-configuration/map-style#mapstyle-value-type)[] | | The styles to apply to the map types. This allows you to style elements like roads or points of interest. Pass a single MapStyle object or an array of style rules. Ignored by Google if `mapId` is set. See the [Style the map guide](/guides/map/styles). |
 | tilt | number | | For vector maps, this sets the angle of incidence of the map. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.tilt) |
 | tiltInteractionEnabled | boolean | | Whether the map should allow user control of the camera tilt. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.tiltInteractionEnabled) |
 | version | string | weekly | The [version](https://developers.google.com/maps/documentation/javascript/versions) of the Google Maps library to load. Only pass this if you're not using [G.loader](/api-reference/loader). |
 | zoom | number \| string | 6 | The initial zoom level for the map. |
-| zoomControl | boolean \| [ZoomControl](/api-reference/map-controls/zoom-control) | true | Whether to display the [Zoom control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the ZoomControl object to configure the Zoom control. |
+| zoomControl | boolean \| [ZoomControl](/api-reference/map-controls/zoom-control) \| [ZoomControlOptions](/api-reference/map-controls/zoom-control#zoom-control-options) | true | Whether to display the [Zoom control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the ZoomControl object or ZoomControlOptions to configure the Zoom control. |
 
 ## Locate options
 
@@ -202,16 +203,17 @@ You can use the plain text name for the event, or you can use the [event constan
 
 | Property  | Type   | Description                                   |
 |-----------|--------|-----------------------------------------------|
+| cameraControl | boolean \| [CameraControl](/api-reference/map-controls/camera-control) \| [CameraControlOptions](/api-reference/map-controls/camera-control#camera-control-options) | Whether to display the [Camera control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the CameraControl object or CameraControlOptions to configure the Camera control. |
 | center  | [LatLng](/api-reference/utilities/latlng) | The latitude and longitude center of the map. When setting, any [LatLngValue](/api-reference/utilities/latlng#latlngvalue-type) can be used. |
 | data | [DataLayer](/api-reference/data-layer) | The map's own data layer. Read only. |
 | disableDefaultUI | boolean | Whether to disable the default UI. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.disableDefaultUI) |
-| fullscreenControl | boolean \| [FullscreenControl](/api-reference/map-controls/fullscreen-control) | Whether to display the [Fullscreen control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the FullscreenControl object to configure the Fullscreen control. |
+| fullscreenControl | boolean \| [FullscreenControl](/api-reference/map-controls/fullscreen-control) \| [FullscreenControlOptions](/api-reference/map-controls/fullscreen-control#fullscreen-control-options) | Whether to display the [Fullscreen control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the FullscreenControl object or FullscreenControlOptions to configure the Fullscreen control. |
 | hideBusinesses | boolean | Whether businesses are hidden on the map. |
 | hidePointsOfInterest | boolean | Whether all points of interest are hidden on the map. |
 | hideTransit | boolean | Whether transit lines and stations are hidden on the map. |
 | latitude | number | The latitude value for the center point. When setting, the value can be a number or a string. |
 | longitude | number | The longitude value for the center point. When setting, the value can be a number or a string. |
-| mapTypeControl | boolean \| [MapTypeControl](/api-reference/map-controls/map-type-control) | Whether to display the [Map Type control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the MapTypeControl object to configure the Map Type control. |
+| mapTypeControl | boolean \| [MapTypeControl](/api-reference/map-controls/map-type-control) \| [MapTypeControlOptions](/api-reference/map-controls/map-type-control#map-type-control-options) | Whether to display the [Map Type control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the MapTypeControl object or MapTypeControlOptions to configure the Map Type control. |
 | mapTypeId | string \| [MapTypeId](/api-reference/constants#maptypeid) | The map type id to use for the map. |
 | maxFitBoundsZoom | number \| null | The maximum zoom level to use when fitting the map to a set of bounds. |
 | maxZoom | number \| null | The maximum zoom level for the map. |
@@ -219,11 +221,39 @@ You can use the plain text name for the event, or you can use the [event constan
 | minZoom | number \| null | The minimum zoom level for the map. |
 | preventPageZoom | boolean | Whether a pinch on the map is kept from zooming the whole page on iOS. |
 | restriction | [MapRestriction](/api-reference/map-configuration/map-restriction) \| undefined | The boundry to restrict the map to. When set the user can only pan and zoom within this latitude/longitude bounds. When setting, any [MapRestrictionValue](/api-reference/map-configuration/map-restriction#maprestriction-value-type) can be used. |
-| rotateControl | boolean \| [RotateControl](/api-reference/map-controls/rotate-control) | Whether to display the [Rotate control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the RotateControl object to configure the Rotate control. |
-| scaleControl | boolean \| [ScaleControl](/api-reference/map-controls/scale-control) | Whether to display the [Scale control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the ScaleControl object to configure the Scale control. |
-| streetViewControl | boolean \| [StreetViewControl](/api-reference/map-controls/street-view-control) | Whether to display the [Street View control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the StreetViewControl object to configure the Street View control. |
+| rotateControl | boolean \| [RotateControl](/api-reference/map-controls/rotate-control) \| [RotateControlOptions](/api-reference/map-controls/rotate-control#rotate-control-options) | Whether to display the [Rotate control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the RotateControl object or RotateControlOptions to configure the Rotate control. |
+| scaleControl | boolean \| [ScaleControl](/api-reference/map-controls/scale-control) \| [ScaleControlOptions](/api-reference/map-controls/scale-control#scale-control-options) | Whether to display the [Scale control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the ScaleControl object or ScaleControlOptions to configure the Scale control. |
+| streetViewControl | boolean \| [StreetViewControl](/api-reference/map-controls/street-view-control) \| [StreetViewControlOptions](/api-reference/map-controls/street-view-control#street-view-control-options) | Whether to display the [Street View control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the StreetViewControl object or StreetViewControlOptions to configure the Street View control. |
 | zoom  | number | The zoom level of the map. When setting, the value can be a number or a string. |
-| zoomControl | boolean \| [ZoomControl](/api-reference/map-controls/zoom-control) | Whether to display the [Zoom control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the ZoomControl object to configure the Zoom control. |
+| zoomControl | boolean \| [ZoomControl](/api-reference/map-controls/zoom-control) \| [ZoomControlOptions](/api-reference/map-controls/zoom-control#zoom-control-options) | Whether to display the [Zoom control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or the ZoomControl object or ZoomControlOptions to configure the Zoom control. |
+
+### cameraControl
+
+Get the [CameraControl](/api-reference/map-controls/camera-control) configuration, or set whether to display the [Camera control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or set the [CameraControl](/api-reference/map-controls/camera-control) configuration.
+
+```js
+// Get the current CameraControl configuration    
+const control = map.cameraControl;
+```
+
+```js
+// Disable the camera control
+map.cameraControl = false;
+```
+
+```js
+// Set the camera control configuration with a CameraControl object
+map.cameraControl = G.cameraControl({
+    position: G.ControlPosition.LEFT_CENTER,
+});
+```
+
+```js
+// Or pass the options, and the CameraControl object is made from them
+map.cameraControl = {
+    position: G.ControlPosition.LEFT_CENTER,
+};
+```
 
 ### center
 
@@ -258,6 +288,8 @@ Because Google gives each map one shared data layer, everything that uses `map.d
 
 Get and set whether to disable the default UI. [Details](https://developers.google.com/maps/documentation/javascript/reference/map#MapOptions.disableDefaultUI).
 
+This hides the built-in controls that you haven't enabled or disabled yourself. A control that you've enabled explicitly, like with `zoomControl: true`, still shows. See [Hiding all the built-in controls](/guides/map/controls#hiding-all-the-built-in-controls).
+
 ```js
 // Get whether the default UI is disabled
 const isDisabled = map.disableDefaultUI;
@@ -290,6 +322,13 @@ map.fullscreenControl = false;
 map.fullscreenControl = G.fullscreenControl({
     position: G.ControlPosition.LEFT_CENTER,
 });
+```
+
+```js
+// Or pass the options, and the FullscreenControl object is made from them
+map.fullscreenControl = {
+    position: G.ControlPosition.LEFT_CENTER,
+};
 ```
 
 ### hideBusinesses
@@ -414,6 +453,15 @@ map.mapTypeControl = G.mapTypeControl({
     position: G.ControlPosition.LEFT_CENTER,
     style: G.MapTypeControlStyle.DROPDOWN_MENU,
 });
+```
+
+```js
+// Or pass the options, and the MapTypeControl object is made from them
+map.mapTypeControl = {
+    mapTypeIds: [G.MapTypeId.ROADMAP, G.MapTypeId.TERRAIN],
+    position: G.ControlPosition.LEFT_CENTER,
+    style: G.MapTypeControlStyle.DROPDOWN_MENU,
+};
 ```
 
 ### maxFitBoundsZoom
@@ -556,6 +604,13 @@ map.rotateControl = G.rotateControl({
 });
 ```
 
+```js
+// Or pass the options, and the RotateControl object is made from them
+map.rotateControl = {
+    position: G.ControlPosition.LEFT_CENTER,
+};
+```
+
 ### scaleControl
 
 Get the [ScaleControl](/api-reference/map-controls/scale-control) configuration, or set whether to display the [Scale control](https://developers.google.com/maps/documentation/javascript/controls) on the map, or set the [ScaleControl](/api-reference/map-controls/scale-control) configuration.
@@ -575,6 +630,13 @@ map.scaleControl = true;
 map.scaleControl = G.scaleControl({
     enabled: true
 });
+```
+
+```js
+// Or pass the options, and the ScaleControl object is made from them
+map.scaleControl = {
+    enabled: true
+};
 ```
 
 ### streetViewControl
@@ -597,6 +659,14 @@ map.streetViewControl = G.streetViewControl({
     enabled: true,
     position: G.ControlPosition.LEFT_CENTER
 });
+```
+
+```js
+// Or pass the options, and the StreetViewControl object is made from them
+map.streetViewControl = {
+    enabled: true,
+    position: G.ControlPosition.LEFT_CENTER
+};
 ```
 
 ### zoom
@@ -636,6 +706,13 @@ map.zoomControl = false;
 map.zoomControl = G.zoomControl({
     position: G.ControlPosition.LEFT_CENTER,
 });
+```
+
+```js
+// Or pass the options, and the ZoomControl object is made from them
+map.zoomControl = {
+    position: G.ControlPosition.LEFT_CENTER,
+};
 ```
 
 ## Methods

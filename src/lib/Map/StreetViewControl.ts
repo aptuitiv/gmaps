@@ -20,7 +20,9 @@ export type StreetViewControlOptions = {
     // Whether the StreetViewControl object is enabled
     enabled?: boolean;
     // The initial display position of the control.
-    // Default: ControlPosition.INLINE_END_BLOCK_END
+    // Google doesn't document a default. It puts the control with the zoom and pan controls, which
+    // are at ControlPosition.INLINE_END_BLOCK_END. When it isn't set, the control is left where
+    // Google puts it.
     position?: ControlPositionValue;
     // The sources for the street view control
     sources?: StreetViewSourceValue | StreetViewSourceValue[];
@@ -31,22 +33,29 @@ export type StreetViewControlOptions = {
  */
 export class StreetViewControl {
     /**
-     * Holds whether the StreetView control is enabled or not
+     * Holds whether the StreetView control is enabled or not.
+     *
+     * This stays undefined until it's set. Then the map doesn't pass a value for the control to
+     * Google, so Google decides whether to show it. That matters for disableDefaultUI: Google
+     * hides the default controls with it, but a control that's explicitly enabled still shows.
      *
      * @private
-     * @type {boolean}
+     * @type {boolean|undefined}
      */
-    #enabled: boolean = true;
+    #enabled: boolean | undefined;
 
     /**
      * The position of the control on the map
      *
+     * This stays undefined until it's set. Then the position isn't passed to Google, and the
+     * control is left where Google puts it.
+     *
      * https://developers.google.com/maps/documentation/javascript/reference/control#ControlPosition
      *
      * @private
-     * @type {ControlPosition}
+     * @type {ControlPosition|undefined}
      */
-    #position: ControlPositionValue = ControlPosition.INLINE_END_BLOCK_END;
+    #position: ControlPositionValue | undefined;
 
     /**
      * The sources of the street view control
@@ -84,10 +93,13 @@ export class StreetViewControl {
     /**
      * Get whether the StreetView control is enabled.
      *
+     * If it hasn't been set, this returns Google's default (true). In that case Google decides
+     * whether to show the control, so it's hidden if the map's disableDefaultUI option is true.
+     *
      * @returns {boolean}
      */
     get enabled(): boolean {
-        return this.#enabled;
+        return this.#enabled ?? true;
     }
 
     /**
@@ -102,12 +114,26 @@ export class StreetViewControl {
     }
 
     /**
+     * Get whether the enabled state of the StreetView control has been set.
+     *
+     * When it hasn't, the map leaves it to Google to decide whether to show the control.
+     *
+     * @returns {boolean}
+     */
+    isEnabledSet(): boolean {
+        return isBoolean(this.#enabled);
+    }
+
+    /**
      * Get the street view control position
+     *
+     * If it hasn't been set, this returns INLINE_END_BLOCK_END. Google doesn't document a default
+     * for this control, but puts it with the zoom and pan controls, which are there by default.
      *
      * @returns {ControlPosition}
      */
     get position(): ControlPositionValue {
-        return this.#position;
+        return this.#position ?? ControlPosition.INLINE_END_BLOCK_END;
     }
 
     /**
@@ -193,6 +219,22 @@ export class StreetViewControl {
     }
 
     /**
+     * Make a copy of the Street View control.
+     *
+     * The map uses this when the control is turned on or off with a boolean, so that it doesn't
+     * change a control object that was also given to other maps.
+     *
+     * @returns {StreetViewControl}
+     */
+    clone(): StreetViewControl {
+        const control = new StreetViewControl();
+        control.#enabled = this.#enabled;
+        control.#position = this.#position;
+        control.#sources = [...this.#sources];
+        return control;
+    }
+
+    /**
      * Get the StreetView Control options Google Maps object
      *
      * @returns {Promise<google.maps.StreetViewControlOptions>}
@@ -203,7 +245,8 @@ export class StreetViewControl {
                 .whenLoaded()
                 .then(() => {
                 resolve({
-                    position: convertControlPosition(this.#position),
+                    // Only passed when it has been set, so that Google's default is used otherwise
+                    ...(this.#position ? { position: convertControlPosition(this.#position) } : {}),
                     // The StreetViewSource values are the same strings that Google's StreetViewSource enum uses
                     sources: this.#sources as unknown as google.maps.StreetViewSource[],
                 });

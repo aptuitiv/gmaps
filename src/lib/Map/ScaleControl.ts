@@ -19,12 +19,16 @@ export type ScaleControlOptions = {
  */
 export class ScaleControl {
     /**
-     * Holds whether the Scale control is enabled or not
+     * Holds whether the Scale control is enabled or not.
+     *
+     * This stays undefined until it's set. Then the map doesn't pass a value for the control to
+     * Google, so Google decides whether to show it. That matters for disableDefaultUI: Google
+     * hides the default controls with it, but a control that's explicitly enabled still shows.
      *
      * @private
-     * @type {boolean}
+     * @type {boolean|undefined}
      */
-    #enabled: boolean = false;
+    #enabled: boolean | undefined;
 
     /**
      * Class constructor
@@ -48,10 +52,13 @@ export class ScaleControl {
     /**
      * Get whether the Scale control is enabled.
      *
+     * If it hasn't been set, this returns Google's default (false). In that case Google decides
+     * whether to show the control, so it's hidden if the map's disableDefaultUI option is true.
+     *
      * @returns {boolean}
      */
     get enabled(): boolean {
-        return this.#enabled;
+        return this.#enabled ?? false;
     }
 
     /**
@@ -63,6 +70,17 @@ export class ScaleControl {
         if (isBoolean(value)) {
             this.#enabled = value;
         }
+    }
+
+    /**
+     * Get whether the enabled state of the Scale control has been set.
+     *
+     * When it hasn't, the map leaves it to Google to decide whether to show the control.
+     *
+     * @returns {boolean}
+     */
+    isEnabledSet(): boolean {
+        return isBoolean(this.#enabled);
     }
 
     /**
@@ -83,6 +101,20 @@ export class ScaleControl {
     enable(): ScaleControl {
         this.#enabled = true;
         return this;
+    }
+
+    /**
+     * Make a copy of the Scale control.
+     *
+     * The map uses this when the control is turned on or off with a boolean, so that it doesn't
+     * change a control object that was also given to other maps.
+     *
+     * @returns {ScaleControl}
+     */
+    clone(): ScaleControl {
+        const control = new ScaleControl();
+        control.#enabled = this.#enabled;
+        return control;
     }
 
     /**

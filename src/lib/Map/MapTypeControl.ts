@@ -26,7 +26,8 @@ export type MapTypeControlOptions = {
     // Default: [ROADMAP, SATELLITE, HYBRID, TERRAIN]
     mapTypeIds?: MapTypeIdValue[];
     // The initial display position of the control.
-    // Default: ControlPosition.BLOCK_START_INLINE_START
+    // Default: ControlPosition.BLOCK_START_INLINE_START. When it isn't set, the control
+    // is left where Google puts it.
     position?: ControlPositionValue;
     // The style of the control.
     // Default: MapTypeControlStyle.DEFAULT
@@ -38,12 +39,16 @@ export type MapTypeControlOptions = {
  */
 export class MapTypeControl {
     /**
-     * Holds whether the Map Type control is enabled or not
+     * Holds whether the Map Type control is enabled or not.
+     *
+     * This stays undefined until it's set. Then the map doesn't pass a value for the control to
+     * Google, so Google decides whether to show it. That matters for disableDefaultUI: Google
+     * hides the default controls with it, but a control that's explicitly enabled still shows.
      *
      * @private
-     * @type {boolean}
+     * @type {boolean|undefined}
      */
-    #enabled: boolean = true;
+    #enabled: boolean | undefined;
 
     /**
      * The map type ids to include in the control
@@ -58,12 +63,15 @@ export class MapTypeControl {
     /**
      * The position of the control on the map
      *
+     * This stays undefined until it's set. Then the position isn't passed to Google, and the
+     * control is left where Google puts it.
+     *
      * https://developers.google.com/maps/documentation/javascript/reference/control#ControlPosition
      *
      * @private
-     * @type {ControlPosition}
+     * @type {ControlPosition|undefined}
      */
-    #position: ControlPositionValue = ControlPosition.BLOCK_START_INLINE_START;
+    #position: ControlPositionValue | undefined;
 
     /**
      * The style of the control
@@ -146,10 +154,13 @@ export class MapTypeControl {
     /**
      * Get whether the Map Type control is enabled.
      *
+     * If it hasn't been set, this returns Google's default (true). In that case Google decides
+     * whether to show the control, so it's hidden if the map's disableDefaultUI option is true.
+     *
      * @returns {boolean}
      */
     get enabled(): boolean {
-        return this.#enabled;
+        return this.#enabled ?? true;
     }
 
     /**
@@ -161,6 +172,17 @@ export class MapTypeControl {
         if (isBoolean(value)) {
             this.#enabled = value;
         }
+    }
+
+    /**
+     * Get whether the enabled state of the Map Type control has been set.
+     *
+     * When it hasn't, the map leaves it to Google to decide whether to show the control.
+     *
+     * @returns {boolean}
+     */
+    isEnabledSet(): boolean {
+        return isBoolean(this.#enabled);
     }
 
     /**
@@ -178,19 +200,20 @@ export class MapTypeControl {
      * @param {boolean} value The enabled/disabled state
      */
     set hybrid(value: boolean) {
-        if (isBoolean(value)) {
+        if (isBoolean(value) && this.#setMapType(MapTypeId.HYBRID, value)) {
             this.#typeHybrid = value;
-            this.#setMapType(MapTypeId.HYBRID, value);
         }
     }
 
     /**
      * Get the map type control position
      *
+     * If it hasn't been set, this returns Google's default position.
+     *
      * @returns {ControlPosition}
      */
     get position(): ControlPositionValue {
-        return this.#position;
+        return this.#position ?? ControlPosition.BLOCK_START_INLINE_START;
     }
 
     /**
@@ -222,9 +245,8 @@ export class MapTypeControl {
      * @param {boolean} value The enabled/disabled state
      */
     set roadmap(value: boolean) {
-        if (isBoolean(value)) {
+        if (isBoolean(value) && this.#setMapType(MapTypeId.ROADMAP, value)) {
             this.#typeRoadmap = value;
-            this.#setMapType(MapTypeId.ROADMAP, value);
         }
     }
 
@@ -243,9 +265,8 @@ export class MapTypeControl {
      * @param {boolean} value The enabled/disabled state
      */
     set satellite(value: boolean) {
-        if (isBoolean(value)) {
+        if (isBoolean(value) && this.#setMapType(MapTypeId.SATELLITE, value)) {
             this.#typeSatellite = value;
-            this.#setMapType(MapTypeId.SATELLITE, value);
         }
     }
 
@@ -264,7 +285,12 @@ export class MapTypeControl {
      * @param {MapTypeControlStyleValue} value The style of the control
      */
     set style(value: MapTypeControlStyleValue) {
-        this.#style = value;
+        if (Object.values(MapTypeControlStyle).includes(value)) {
+            this.#style = value;
+        } else {
+            // eslint-disable-next-line no-console
+            console.warn('The MapType style that you provided is not valid. You provided: ', value);
+        }
     }
 
     /**
@@ -282,9 +308,8 @@ export class MapTypeControl {
      * @param {boolean} value The enabled/disabled state
      */
     set terrain(value: boolean) {
-        if (isBoolean(value)) {
+        if (isBoolean(value) && this.#setMapType(MapTypeId.TERRAIN, value)) {
             this.#typeTerrain = value;
-            this.#setMapType(MapTypeId.TERRAIN, value);
         }
     }
 
@@ -324,18 +349,32 @@ export class MapTypeControl {
      * This keeps the map type ids that are sent to Google in sync with the hybrid, roadmap, satellite,
      * and terrain properties.
      *
+     * The control must include at least one map type, like setMapTypeIds() requires. Removing the last
+     * one is ignored with a warning. To hide the control, disable it instead.
+     *
      * @private
      * @param {MapTypeIdValue} mapTypeId The map type id to add or remove
      * @param {boolean} enabled Whether to include the map type in the control
+     * @returns {boolean} Whether the change was made
      */
-    #setMapType(mapTypeId: MapTypeIdValue, enabled: boolean): void {
+    #setMapType(mapTypeId: MapTypeIdValue, enabled: boolean): boolean {
         if (enabled) {
             if (!this.#mapTypeIds.includes(mapTypeId)) {
                 this.#mapTypeIds.push(mapTypeId);
             }
-        } else {
-            this.#mapTypeIds = this.#mapTypeIds.filter((id) => id !== mapTypeId);
+            return true;
         }
+        const mapTypeIds = this.#mapTypeIds.filter((id) => id !== mapTypeId);
+        if (mapTypeIds.length === 0) {
+            // eslint-disable-next-line no-console
+            console.warn(
+                `The ${mapTypeId} map type can't be removed because the Map Type control must include at least one map type.`,
+                'Disable the control to hide it.'
+            );
+            return false;
+        }
+        this.#mapTypeIds = mapTypeIds;
+        return true;
     }
 
     /**
@@ -366,7 +405,7 @@ export class MapTypeControl {
      * @returns {MapTypeControl}
      */
     setPosition(position: ControlPositionValue): MapTypeControl {
-        this.#position = position;
+        this.position = position;
         return this;
     }
 
@@ -378,8 +417,29 @@ export class MapTypeControl {
      * @returns {MapTypeControl}
      */
     setStyle(style: MapTypeControlStyleValue): MapTypeControl {
-        this.#style = style;
+        this.style = style;
         return this;
+    }
+
+    /**
+     * Make a copy of the Map Type control.
+     *
+     * The map uses this when the control is turned on or off with a boolean, so that it doesn't
+     * change a control object that was also given to other maps.
+     *
+     * @returns {MapTypeControl}
+     */
+    clone(): MapTypeControl {
+        const control = new MapTypeControl();
+        control.#enabled = this.#enabled;
+        control.#mapTypeIds = [...this.#mapTypeIds];
+        control.#position = this.#position;
+        control.#style = this.#style;
+        control.#typeHybrid = this.#typeHybrid;
+        control.#typeRoadmap = this.#typeRoadmap;
+        control.#typeSatellite = this.#typeSatellite;
+        control.#typeTerrain = this.#typeTerrain;
+        return control;
     }
 
     /**
@@ -392,15 +452,13 @@ export class MapTypeControl {
             loader()
                 .whenLoaded()
                 .then(() => {
-                resolve({
-                    mapTypeIds: this.#mapTypeIds,
-                    position: convertControlPosition(this.#position),
-                    // position: 21,
-                    // style: this.#style,
-                    // style: 2,
-                    style: convertMapTypeControlStyle(this.#style),
-                });
-            })
+                    resolve({
+                        mapTypeIds: this.#mapTypeIds,
+                        // Only passed when it has been set, so that Google's default is used otherwise
+                        ...(this.#position ? { position: convertControlPosition(this.#position) } : {}),
+                        style: convertMapTypeControlStyle(this.#style),
+                    });
+                })
                 .catch(reject);
         });
     }

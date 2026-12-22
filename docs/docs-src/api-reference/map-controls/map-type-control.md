@@ -5,6 +5,8 @@
 
 The MapTypeControl object is used to configure the [Map Type control](https://developers.google.com/maps/documentation/javascript/controls) on the map.
 
+![map type control](@site/static/img/maptype-control.png)
+
 You can change the position, the map types to use, and the display of the map type control.
 
 [See the Map Controls guide page for more information](/guides/map/controls).
@@ -90,7 +92,7 @@ MapTypeControlOptions is an object containing the configuration options for the 
 
 | Option | Type | Default | Description |
 |--------|------|---------|-------------|
-| enabled | boolean | true | Whether the Map Type control is enabled and will display on the map. |
+| enabled | boolean | true | Whether the Map Type control is enabled and will display on the map. If it isn't set, Google decides whether to show the control, and the map's [disableDefaultUI](/api-reference/map#disabledefaultui) option hides it. |
 | mapTypeIds | [MapTypeId](/api-reference/constants#maptypeid)[] | [ROADMAP, SATELLITE, HYBRID, TERRAIN] | The map types to use. |
 | position | [ControlPosition](/api-reference/constants#controlposition) | `BLOCK_START_INLINE_START` | The display position of the control. |
 | style | [MapTypeControlStyle](/api-reference/constants#maptypecontrolstyle) | `DEFAULT` | The style of the control. |
@@ -99,9 +101,9 @@ MapTypeControlOptions is an object containing the configuration options for the 
 
 | Property  | Type   | Description                             |
 |-----------|--------|-----------------------------------------|
-| enabled | boolean | Whether the Map Type control is enabled and will display on the map. |
+| enabled | boolean | Whether the Map Type control is enabled and will display on the map. If it isn't set, Google decides whether to show the control, and the map's [disableDefaultUI](/api-reference/map#disabledefaultui) option hides it. |
 | hybrid | boolean | Whether the hybrid map type is used. |
-| position | [ControlPosition](/api-reference/constants#controlposition) | The display position of the control. |
+| position | [ControlPosition](/api-reference/constants#controlposition) | The display position of the control. If it hasn't been set, this is Google's default position. |
 | roadmap | boolean | Whether the roadmap map type is used. |
 | satellite | boolean | Whether the satellite map type is used. |
 | style | [MapTypeControlStyle](/api-reference/constants#maptypecontrolstyle) | The style of the control. |
@@ -114,7 +116,19 @@ The `hybrid`, `roadmap`, `satellite`, and `terrain` properties give you an alter
 control.roadmap = false;
 ```
 
+The control must include at least one map type. Turning off the last one is ignored with a warning. To hide the control, disable it instead.
+
 ## Methods
+
+### clone
+
+`clone(): MapTypeControl`
+
+Get a copy of the Map Type control with the same settings.
+
+```js
+const copy = control.clone();
+```
 
 ### disable
 
@@ -149,6 +163,18 @@ Returns whether the passed map type is one of the map types that are enabled for
 ```js
 if (control.hasMapType(G.MapTypeId.HYBRID)) {
     // Do something
+}
+```
+
+### isEnabledSet
+
+`isEnabledSet(): boolean`
+
+Get whether the enabled state of the Map Type control has been set, either with the `enabled` option or property, or with `enable()` or `disable()`. When it hasn't been set, the map doesn't pass it to Google, and Google decides whether to show the control.
+
+```js
+if (!control.isEnabledSet()) {
+    // Google decides whether to show the control
 }
 ```
 
