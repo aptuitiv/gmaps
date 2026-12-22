@@ -266,3 +266,64 @@ describe('a control object given to more than one map', () => {
         expect(m.zoomControl.isEnabledSet()).toBe(true);
     });
 });
+
+describe('a plain options object for a control', () => {
+    beforeEach(() => {
+        installGoogleMaps();
+        const element = document.createElement('div');
+        element.id = 'map1';
+        document.body.appendChild(element);
+    });
+
+    afterEach(() => {
+        uninstallGoogleMaps();
+        document.body.innerHTML = '';
+    });
+
+    it.each(allControls)('makes a $name from the map options', ({ Cls, key }) => {
+        const m = new Map('#map1', { [key]: { enabled: false } });
+        expect(m[key]).toBeInstanceOf(Cls);
+        expect(m[key].enabled).toBe(false);
+        expect(m[key].isEnabledSet()).toBe(true);
+    });
+
+    it.each(allControls)('makes a $name when it is assigned to $key', ({ Cls, key }) => {
+        const m = new Map('#map1');
+        m[key] = { enabled: true };
+        expect(m[key]).toBeInstanceOf(Cls);
+        expect(m[key].enabled).toBe(true);
+    });
+
+    it.each(allControls)('makes a $name through setOptions()', ({ Cls, key }) => {
+        const m = new Map('#map1');
+        m.setOptions({ [key]: { enabled: false } });
+        expect(m[key]).toBeInstanceOf(Cls);
+        expect(m[key].enabled).toBe(false);
+    });
+
+    it('uses every option, not only enabled', () => {
+        const m = new Map('#map1', {
+            mapTypeControl: { position: ControlPosition.LEFT_TOP, style: MapTypeControlStyle.DROPDOWN_MENU },
+            streetViewControl: { sources: StreetViewSource.OUTDOOR },
+        });
+        m.zoomControl = { position: ControlPosition.RIGHT_CENTER };
+
+        expect(m.mapTypeControl.position).toBe(ControlPosition.LEFT_TOP);
+        expect(m.mapTypeControl.style).toBe(MapTypeControlStyle.DROPDOWN_MENU);
+        expect(m.streetViewControl.sources).toEqual([StreetViewSource.OUTDOOR]);
+        expect(m.zoomControl.position).toBe(ControlPosition.RIGHT_CENTER);
+        // Only the options that were given are set. The rest are left to Google.
+        expect(m.zoomControl.isEnabledSet()).toBe(false);
+    });
+
+    it('replaces the control rather than changing the one that was there', () => {
+        const original = new ZoomControl({ position: ControlPosition.LEFT_TOP });
+        const m = new Map('#map1', { zoomControl: original });
+
+        m.zoomControl = { enabled: false };
+        expect(m.zoomControl).not.toBe(original);
+        expect(original.enabled).toBe(true);
+        // A new control, so the position that the old one had isn't kept
+        expect(m.zoomControl.position).toBe(ControlPosition.INLINE_END_BLOCK_END);
+    });
+});

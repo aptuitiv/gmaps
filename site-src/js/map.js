@@ -100,7 +100,8 @@ const styles = G.mapStyle({
     styles: [{ color: '#4447E8' }],
 });
 const map1 = G.map('#map1', {
-    cameraControl: G.cameraControl({ position: G.ControlPosition.TOP_RIGHT }),
+    // cameraControl: G.cameraControl({ position: G.ControlPosition.TOP_RIGHT }),
+    cameraControl: { position: G.ControlPosition.LEFT_CENTER },
     center: [40.7128, -74.006],
     // fullscreenControl: fullscreenControl,
     fullscreenControl: false,

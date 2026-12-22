@@ -90,7 +90,7 @@ const map = G.map('map', {
 });
 ```
 
-You can also set the `cameraControl` property to set or update the configuration.
+You can also set the `cameraControl` property to set or update the configuration. You can pass a CameraControl object, or the options to make one.
 
 ```js
 map.cameraControl = G.cameraControl({
@@ -166,7 +166,7 @@ const map = G.map('map', {
 });
 ```
 
-You can also set the `fullscreenControl` property to set or update the configuration.
+You can also set the `fullscreenControl` property to set or update the configuration. You can pass a FullscreenControl object, or the options to make one.
 
 ```js
 map.fullscreenControl = G.fullscreenControl({
@@ -244,7 +244,7 @@ const map = G.map('map', {
 });
 ```
 
-You can also set the `mapTypeControl` property to set or update the configuration.
+You can also set the `mapTypeControl` property to set or update the configuration. You can pass a MapTypeControl object, or the options to make one.
 
 ```js
 map.mapTypeControl = G.mapTypeControl({
@@ -320,7 +320,7 @@ const map = G.map('map', {
 });
 ```
 
-You can also set the `rotateControl` property to set or update the configuration.
+You can also set the `rotateControl` property to set or update the configuration. You can pass a RotateControl object, or the options to make one.
 
 ```js
 map.rotateControl = G.rotateControl({
@@ -396,7 +396,7 @@ const map = G.map('map', {
 });
 ```
 
-You can also set the `scaleControl` property to set or update the configuration.
+You can also set the `scaleControl` property to set or update the configuration. You can pass a ScaleControl object, or the options to make one.
 
 ```js
 map.scaleControl = G.scaleControl({
@@ -474,7 +474,7 @@ const map = G.map('map', {
 });
 ```
 
-You can also set the `streetViewControl` property to set or update the configuration.
+You can also set the `streetViewControl` property to set or update the configuration. You can pass a StreetViewControl object, or the options to make one.
 
 ```js
 map.streetViewControl = G.streetViewControl({
@@ -550,7 +550,7 @@ const map = G.map('map', {
 });
 ```
 
-You can also set the `zoomControl` property to set or update the configuration.
+You can also set the `zoomControl` property to set or update the configuration. You can pass a ZoomControl object, or the options to make one.
 
 ```js
 map.zoomControl = G.zoomControl({

@@ -11,6 +11,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 - Added Camera Control configuration support for the map.
 - Added `isEnabledSet()` and `clone()` to the built-in map controls.
+- The map's control options and properties, like `zoomControl`, now take a plain options object as well as a boolean or a control object. For example, `map.zoomControl = { position: G.ControlPosition.LEFT_TOP }`. A plain object used to be ignored without a warning.
 
 ### Fixed
 
